@@ -8,81 +8,126 @@
 <style>
 :root{--wood:#8b5a2b;--wood-d:#5e3b18;--paper:#fff5d6;--ink:#3b2a14;--green:#4caf50;--gold:#f5b301}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);
   background:linear-gradient(#aee0ff 0,#d9f2ff 160px,#b6e08a 360px,#8cc85a 100%) fixed;min-height:100vh;
   -webkit-user-select:none;user-select:none}
 .wrap{max-width:1100px;margin:0 auto;padding:16px}
 .card{background:var(--paper);border:3px solid var(--wood);border-radius:14px;box-shadow:0 4px 0 var(--wood-d)}
-.hud{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:14px}
-.hud .card{padding:8px 14px;display:flex;align-items:center;gap:10px}
-.title{font-size:22px;font-weight:800}
+.hud{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-bottom:14px}
+.hud .card{padding:6px 12px;display:flex;align-items:center;gap:10px}
+.title{font-size:20px;font-weight:800}
 .big{font-size:22px;font-weight:800}
 .sub{font-size:12px;color:#7a6540}
-.xpbar{width:150px;height:12px;background:#e3d3a3;border-radius:8px;overflow:hidden;border:2px solid var(--wood)}
+.xpbar{width:140px;height:12px;background:#e3d3a3;border-radius:8px;overflow:hidden;border:2px solid var(--wood)}
 .xpbar i{display:block;height:100%;width:0;background:linear-gradient(#8be36a,#3fae3a)}
 .sp{flex:1}
 .iconbtn{cursor:pointer;font-size:18px;background:none;border:0;padding:4px 6px;border-radius:8px}
 .iconbtn:hover{background:rgba(0,0,0,.08)}
 main{display:grid;grid-template-columns:minmax(0,620px) 400px;gap:18px;justify-content:center;align-items:start}
 #fieldWrap{position:relative}
-#field{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:14px;border-radius:16px;
+#field{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:14px;border-radius:16px;touch-action:none;
   background:#6fbf4a;border:6px solid var(--wood);box-shadow:0 5px 0 var(--wood-d)}
 .plot{position:relative;aspect-ratio:1;border-radius:12px;background:#8a5b33;
   box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.2);cursor:pointer;
   display:flex;align-items:center;justify-content:center;overflow:hidden;transition:filter .15s,transform .1s}
 .plot:hover{filter:brightness(1.12)}
 .plot:active{transform:scale(.96)}
-.plot .crop{font-size:42px;line-height:1;transform-origin:50% 85%;pointer-events:none;transition:transform .3s linear}
-.plot .ghost{position:absolute;font-size:34px;opacity:0;pointer-events:none;transition:opacity .15s}
+.plot .crop{font-size:clamp(24px,5.2vw,42px);line-height:1;transform-origin:50% 85%;pointer-events:none;transition:transform .3s linear}
+.plot .ghost{position:absolute;font-size:clamp(20px,4.4vw,34px);opacity:0;pointer-events:none;transition:opacity .15s}
 .plot.empty:hover .ghost{opacity:.35}
 .plot .bar{display:none;position:absolute;left:10%;right:10%;bottom:7px;height:7px;background:rgba(0,0,0,.35);border-radius:5px;overflow:hidden}
 .plot .bar i{display:block;height:100%;width:0;background:#9be86a}
 .plot .tm{position:absolute;top:4px;right:6px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
 .plot.ripe{background:#a8743f;animation:glow 1.3s ease-in-out infinite alternate}
 .plot.ripe .crop{animation:bob 1s ease-in-out infinite}
+.plot.gold{background:#b88a2c}
+.plot.gold .crop{filter:drop-shadow(0 0 7px #ffd54a)}
+.plot.gold::after{content:"✨";position:absolute;top:3px;left:5px;font-size:14px;pointer-events:none}
+.plot.ripe.gold{animation:glowg 1s ease-in-out infinite alternate}
 @keyframes bob{50%{transform:translateY(-4px) scale(1.07)}}
 @keyframes glow{from{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,220,80,0)}
   to{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 14px 3px rgba(255,220,80,.8)}}
+@keyframes glowg{from{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 6px 1px rgba(255,230,120,.7)}
+  to{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 20px 6px rgba(255,215,60,1)}}
 .plot.locked{filter:grayscale(.7) brightness(.7);cursor:default}
 .plot.locked .crop{font-size:24px;opacity:.6}
 .plot.buy{filter:brightness(.85)}
 .plot.buy .crop{font-size:28px;opacity:.8}
 .plot.buy .tm{top:auto;bottom:6px;right:auto;left:0;width:100%;text-align:center;font-size:12px}
 .plot.buy.ok{filter:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 3px #7ee06a}
+
+#pasture{position:relative;height:120px;margin-top:10px;border-radius:16px;overflow:hidden;
+  border:5px solid var(--wood);box-shadow:0 4px 0 var(--wood-d);
+  background:linear-gradient(#c9ecff 0,#c9ecff 28%,#86c852 28%,#6fb540 100%)}
+#pasture .hintp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2f5a1a;font-size:13px;opacity:.75;padding:0 20px;text-align:center}
+.yard{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:flex-end;font-size:34px;pointer-events:none;padding:0 10px}
+.walker{position:absolute;font-size:28px;animation:walk var(--d) ease-in-out infinite alternate;cursor:pointer;z-index:2}
+@keyframes walk{from{left:var(--a)}to{left:var(--b)}}
+.walker .flip{display:inline-block;animation:flip calc(var(--d)*2) linear infinite}
+@keyframes flip{0%,49.99%{transform:scaleX(-1)}50%,100%{transform:scaleX(1)}}
+.walker .hop{display:inline-block;animation:hop .45s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-5px)}}
+#night{position:absolute;inset:0;border-radius:16px;pointer-events:none;background:rgba(8,16,70,0);transition:background .9s;z-index:5;overflow:hidden}
+#flies{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+#flies i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff7a8;box-shadow:0 0 8px 3px rgba(255,240,120,.8);animation:drift 6s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0);opacity:.3}to{transform:translate(26px,-18px);opacity:1}}
+#rain{position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;transition:opacity 2s;z-index:6;
+  background-image:repeating-linear-gradient(103deg,rgba(255,255,255,0) 0 9px,rgba(205,230,255,.55) 9px 10px),
+                   repeating-linear-gradient(98deg,rgba(255,255,255,0) 0 17px,rgba(205,230,255,.4) 17px 18px);
+  background-size:60px 90px,90px 140px;animation:rainmove .45s linear infinite}
+#rain.on{opacity:1}
+@keyframes rainmove{to{background-position:-12px 90px,-18px 140px}}
+
+#merchant{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:10px;background:#fff0c2}
 #actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .btn{font:inherit;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(#6fd45a,#3fa83a);
   border:2px solid #2f7d2c;border-radius:10px;padding:8px 12px;box-shadow:0 3px 0 #2f7d2c}
 .btn:hover{filter:brightness(1.08)}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #2f7d2c}
 .btn:disabled{filter:grayscale(1) brightness(1.1);opacity:.55;cursor:not-allowed;transform:none;box-shadow:0 3px 0 #555}
-.btn.gold{background:linear-gradient(#ffd54a,#f0a500);border-color:#a56d00;box-shadow:0 3px 0 #a56d00}
+.btn.gold{background:linear-gradient(#ffd54a,#f0a500);border-color:#a56d00;box-shadow:0 3px 0 #a56d00;color:#4a3200}
 .btn.sm{padding:5px 10px;font-size:14px;white-space:nowrap}
+.btn.xl{font-size:22px;padding:14px 26px;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.07)}}
 .btn.ghostb{background:#e9d9aa;color:var(--ink);border-color:#bfa86a;box-shadow:0 3px 0 #bfa86a}
+.btn.danger{background:linear-gradient(#ff8a6a,#d9482a);border-color:#9d2e17;box-shadow:0 3px 0 #9d2e17}
 .btn kbd{opacity:.7;font-size:11px;margin-left:3px}
 label.chk{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;background:var(--paper);padding:6px 10px;border-radius:10px;border:2px solid var(--wood)}
-#barn{margin-top:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
-.chip{background:#fff;border:2px solid #e0cfa0;border-radius:20px;padding:2px 10px}
+#barn{margin-top:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.chip{background:#fff;border:2px solid #e0cfa0;border-radius:20px;padding:1px 9px;white-space:nowrap}
 #barn .val{margin-left:auto;color:#7a6540}
 .hint{margin-top:10px;font-size:13px;color:#2e4a1a;background:rgba(255,255,255,.55);border-radius:10px;padding:8px 12px}
 #panel{overflow:hidden}
-.tabs{display:flex;gap:4px;padding:8px 8px 0;background:#e9d29a;border-bottom:3px solid var(--wood)}
-.tab{flex:1;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:2px solid var(--wood);border-bottom:0;
-  border-radius:10px 10px 0 0;background:#d4b66e;color:var(--ink);padding:8px 2px;position:relative}
-.tab.on{background:var(--paper)}
-.tab.ping::after{content:"";position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#ff5a3c;border:2px solid #fff}
-#list{padding:10px;max-height:560px;overflow:auto;display:flex;flex-direction:column;gap:8px}
-.note{font-size:13px;color:#6b5530;background:#fff9e6;border:2px dashed #e0cfa0;border-radius:10px;padding:8px 10px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 8px 4px;background:#e9d29a;border-bottom:3px solid var(--wood)}
+.tab{font:inherit;cursor:pointer;border:2px solid var(--wood);border-radius:10px;background:#d4b66e;color:var(--ink);
+  padding:4px 2px;position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.tab span{font-size:18px}.tab small{font-size:11px;font-weight:700}
+.tab.on{background:var(--paper);box-shadow:inset 0 -3px 0 var(--green)}
+.tab.ping::after{content:"";position:absolute;top:2px;right:4px;width:9px;height:9px;border-radius:50%;background:#ff5a3c;border:2px solid #fff}
+#list{padding:10px;max-height:600px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.note{font-size:13px;color:#6b5530;background:#fff9e6;border:2px dashed #e0cfa0;border-radius:10px;padding:8px 10px;line-height:1.4}
 .item{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #e0cfa0;border-radius:12px;padding:8px 10px}
 .item.pick{cursor:pointer}
 .item.pick:hover{border-color:#c9b070}
 .item.sel{border-color:var(--green);background:#eaf8e0}
-.item.lock{opacity:.5;cursor:not-allowed}
+.item.lock{opacity:.5}
 .item.ready{border-color:var(--gold);background:#fff6d0}
+.item.done{background:#f0fae6;border-color:#b8dd9a}
 .ic{font-size:30px;width:42px;text-align:center}
 .tx{flex:1;display:flex;flex-direction:column;min-width:0}
 .tx small{color:#7a6540;line-height:1.35}
 .badge{font-size:11px;font-weight:700;background:var(--green);color:#fff;border-radius:8px;padding:2px 7px}
 .pips{letter-spacing:1px;font-size:11px;color:#c58b1a}
+.mbar{height:7px;border-radius:5px;background:#e3d3a3;overflow:hidden;margin-top:4px}
+.mbar i{display:block;height:100%;width:0;background:#f0a500}
+.pond{background:linear-gradient(#bfe6ff,#7fc4f0);border:3px solid #5aa3d4;border-radius:14px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.pond p{margin:0;font-size:14px;color:#134a6e;font-weight:600}
+.bob{font-size:46px;animation:bobw 1.2s ease-in-out infinite alternate}
+@keyframes bobw{from{transform:translateY(-4px) rotate(-6deg)}to{transform:translateY(6px) rotate(6deg)}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stats div{background:#fff;border:2px solid #e0cfa0;border-radius:10px;padding:6px 10px;font-size:13px}
+.stats b{display:block;font-size:16px}
 #toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:200;pointer-events:none}
 .toast{background:rgba(40,30,15,.92);color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;animation:tin .25s ease-out;max-width:90vw;text-align:center}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
@@ -94,7 +139,24 @@ label.chk{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;
 .butterfly span{display:inline-block;animation:wob 1.1s ease-in-out infinite alternate}
 @keyframes fly{to{left:calc(100% + 20px)}}
 @keyframes wob{from{transform:translateY(-14px) rotate(-12deg)}to{transform:translateY(14px) rotate(12deg)}}
-@media(max-width:1000px){main{grid-template-columns:1fr}}
+
+/* Игры друзей открываются внутри фермы */
+.games-box{margin:0 0 16px;padding:12px 14px}
+.games-title{font-size:18px;font-weight:800;margin:0 0 10px}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.game-link{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:2px solid #2f7d2c;border-radius:10px;background:linear-gradient(#6fd45a,#3fa83a);color:#fff;font-weight:800;text-align:center;box-shadow:0 3px 0 #2f7d2c;cursor:pointer;transition:filter .15s,transform .15s}
+.game-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.game-link:active{transform:translateY(2px);box-shadow:0 1px 0 #2f7d2c}
+.game-link.active{outline:3px solid #ffd34e;outline-offset:2px}
+.game-viewer{margin-top:14px;padding:10px;background:#e9f8df;border:2px solid #69b94e;border-radius:12px}
+.game-viewer[hidden]{display:none}
+.game-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-weight:800}
+.game-frame{display:block;width:100%;height:min(72vh,720px);min-height:420px;border:2px solid #8cbd72;border-radius:8px;background:#fff}
+.game-close{border:0;border-radius:8px;padding:8px 12px;background:#d94b3e;color:#fff;font-weight:800;cursor:pointer}
+.game-note{font-size:12px;color:#52664b;margin:8px 2px 0}
+@media(max-width:600px){.game-frame{height:65vh;min-height:350px}}
+
+@media(max-width:1000px){main{grid-template-columns:1fr}.wrap{padding:10px}}
 </style>
 </head>
 <body>
@@ -103,12 +165,52 @@ label.chk{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;
     <div class="card"><span class="title">🌾 Уютная ферма</span></div>
     <div class="card"><span style="font-size:26px">🪙</span><div><div class="big" id="coins">0</div><div class="sub" id="inc">+0/сек</div></div></div>
     <div class="card"><span style="font-size:26px">⭐</span><div><div><b id="lvl">Ур. 1</b> <span class="sub" id="xptxt"></span></div><div class="xpbar"><i id="xpfill"></i></div></div></div>
+    <div class="card"><span style="font-size:26px" id="skyIc">☀️</span><div><b id="skyTx">День</b><div class="sub" id="skySub">Ясно</div></div></div>
     <div class="sp"></div>
-    <div class="card"><button class="iconbtn" id="btnSound" title="Звук">🔊</button><button class="iconbtn" id="btnReset" title="Начать заново">🗑️</button></div>
+    <button class="btn gold" id="btnDaily" hidden>🎁 Подарок дня</button>
+    <div class="card">
+      <button class="iconbtn" id="btnSound" title="Звуки">🔊</button>
+      <button class="iconbtn" id="btnMusic" title="Музыка">🎵</button>
+      <button class="iconbtn" id="btnExport" title="Сохранить прогресс в файл">💾</button>
+      <button class="iconbtn" id="btnImport" title="Загрузить прогресс из файла">📂</button>
+      <button class="iconbtn" id="btnReset" title="Начать заново">🗑️</button>
+    </div>
   </div>
+  <section class="card games-box" aria-label="Игры друзей">
+    <h2 class="games-title">🎮 Игры друзей</h2>
+    <div class="games-grid">
+      <button class="game-link" type="button" data-game="https://umirzakansarbibi-jpg.github.io/voxelcraft-3-/">⛏️ Ансарбиби — Майнкрафт</button>
+      <button class="game-link" type="button" data-game="https://dashbatyrkhan.infinityfree.me/">🏃 Батырхан — Даш</button>
+      <button class="game-link" type="button" data-game="https://isaqaas.github.io/oyin/">✨ Ислам — Неон</button>
+      <button class="game-link" type="button" data-game="https://chess-online.gt.tc/">♟️ Касымхан — Шахмат</button>
+      <button class="game-link" type="button" data-game="https://overnightcamp.gamer.free/">🌲 Ернур — Выживание</button>
+      <button class="game-link" type="button" data-game="https://zhazihazel.github.io/formula1/">🏎️ Жази — Формула 1</button>
+      <button class="game-link" type="button" data-game="https://nurzhanalpysbai.github.io/night-shift-horror/">👻 Нуржан — Хоррор</button>
+      <button class="game-link" type="button" data-game="https://techstores.infinityfree.me/">🎯 Бердибек — КС</button>
+    </div>
+    <div class="game-viewer" id="gameViewer" hidden>
+      <div class="game-viewer-head">
+        <span id="gameViewerTitle">🎮 Игра загружается...</span>
+        <button class="game-close" id="closeGame" type="button">✖ Закрыть игру</button>
+      </div>
+      <iframe class="game-frame" id="gameFrame" title="Игра друзей" src="about:blank" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+      <p class="game-note">Если игра не отображается, значит её сайт запрещает встраивание. Это ограничение сайта игры.</p>
+    </div>
+  </section>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
   <main>
     <section>
-      <div id="fieldWrap"><div id="field"></div></div>
+      <div id="merchant" class="card" hidden>
+        <span style="font-size:28px">🛒</span>
+        <div class="tx"><b id="mTitle"></b><small id="mSub"></small></div>
+        <button class="btn gold sm" id="btnMerch">Продать</button>
+      </div>
+      <div id="fieldWrap">
+        <div id="field"></div>
+        <div id="pasture"></div>
+        <div id="night"><div id="flies"></div></div>
+        <div id="rain"></div>
+      </div>
       <div id="actions">
         <button class="btn" id="btnHarvest">🧺 Собрать всё <kbd>H</kbd></button>
         <button class="btn" id="btnPlant">🌱 Посадить всё <kbd>P</kbd></button>
@@ -116,14 +218,18 @@ label.chk{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;
         <label class="chk"><input type="checkbox" id="autoSell"> Авто-продажа</label>
       </div>
       <div id="barn" class="card"></div>
-      <div class="hint">Кликайте по грядкам: пустая — посадить, спелая — собрать. Можно <b>вести мышью с зажатой кнопкой</b>, чтобы обработать много грядок сразу. Урожай никогда не гниёт, ничего не пропадает, пока вы отошли.</div>
+      <div class="hint">Кликайте по грядкам: пустая — посадить, спелая — собрать. Можно <b>вести мышью (или пальцем) с зажатой кнопкой</b>, чтобы обработать много грядок сразу. Урожай никогда не гниёт, ничего не пропадает, пока вы отошли.</div>
     </section>
     <aside id="panel" class="card">
       <div class="tabs" id="tabs">
-        <button class="tab on" data-tab="seeds">🌱 Посевы</button>
-        <button class="tab" data-tab="orders">📦 Заказы</button>
-        <button class="tab" data-tab="ups">⚙️ Улучшения</button>
-        <button class="tab" data-tab="animals">🐔 Животные</button>
+        <button class="tab on" data-tab="seeds"><span>🌱</span><small>Посевы</small></button>
+        <button class="tab" data-tab="orders"><span>📦</span><small>Заказы</small></button>
+        <button class="tab" data-tab="craft"><span>🥖</span><small>Мастерская</small></button>
+        <button class="tab" data-tab="animals"><span>🐔</span><small>Животные</small></button>
+        <button class="tab" data-tab="ups"><span>⚙️</span><small>Улучшения</small></button>
+        <button class="tab" data-tab="pond"><span>🎣</span><small>Пруд</small></button>
+        <button class="tab" data-tab="yard"><span>🏡</span><small>Усадьба</small></button>
+        <button class="tab" data-tab="ach"><span>🏆</span><small>Успехи</small></button>
       </div>
       <div id="list"></div>
     </aside>
@@ -132,12 +238,43 @@ label.chk{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;
 <div id="toasts"></div>
 
 <script>
+
+/* Игры друзей: загрузка во встроенное окно без перехода со страницы */
+(() => {
+  const viewer = document.getElementById('gameViewer');
+  const frame = document.getElementById('gameFrame');
+  const title = document.getElementById('gameViewerTitle');
+  const close = document.getElementById('closeGame');
+  const buttons = document.querySelectorAll('.game-link[data-game]');
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      buttons.forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      title.textContent = button.textContent.trim();
+      viewer.hidden = false;
+      frame.src = button.dataset.game;
+      viewer.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  });
+  close.addEventListener('click', () => {
+    frame.src = 'about:blank';
+    viewer.hidden = true;
+    buttons.forEach(item => item.classList.remove('active'));
+  });
+})();
+
+</script>
+
+<script>
 'use strict';
 const $ = s => document.querySelector(s);
 const SAVE_KEY = 'cozy_farm_v1';
 const MAX_PLOTS = 36;
+const DAY_LEN = 480000;      // длина игровых суток, мс
+const POND_LVL = 4;
+const PRESTIGE_LVL = 20;
 
-/* ---------- данные ---------- */
+/* ================= данные ================= */
 const CROPS = [
   {id:'wheat',     name:'Пшеница',   emoji:'🌾', time:8,   price:5,    seed:0,   lvl:1,  xp:1},
   {id:'carrot',    name:'Морковь',   emoji:'🥕', time:20,  price:14,   seed:3,   lvl:2,  xp:3},
@@ -148,8 +285,24 @@ const CROPS = [
   {id:'sunflower', name:'Подсолнух', emoji:'🌻', time:480, price:520,  seed:100, lvl:13, xp:70},
   {id:'grape',     name:'Виноград',  emoji:'🍇', time:900, price:1000, seed:200, lvl:16, xp:120},
 ];
-const CBY = {}; CROPS.forEach(c => CBY[c.id] = c);
-
+const GOODS = [
+  {id:'bread',  name:'Хлеб',               emoji:'🍞', from:{wheat:5},      time:10,  price:45,   xp:4,   lvl:3,  cost:120},
+  {id:'juice',  name:'Морковный сок',      emoji:'🧃', from:{carrot:4},     time:20,  price:85,   xp:10,  lvl:5,  cost:400},
+  {id:'popcorn',name:'Попкорн',            emoji:'🍿', from:{corn:4},       time:30,  price:240,  xp:28,  lvl:7,  cost:1200},
+  {id:'jam',    name:'Варенье',            emoji:'🍯', from:{strawberry:4}, time:45,  price:560,  xp:56,  lvl:9,  cost:4000},
+  {id:'sauce',  name:'Томатный соус',      emoji:'🥫', from:{tomato:4},     time:60,  price:950,  xp:90,  lvl:11, cost:12000},
+  {id:'pie',    name:'Тыквенный пирог',    emoji:'🥧', from:{pumpkin:3},    time:90,  price:1900, xp:180, lvl:13, cost:40000},
+  {id:'oil',    name:'Подсолнечное масло', emoji:'🛢️', from:{sunflower:3},  time:120, price:3300, xp:280, lvl:15, cost:120000},
+  {id:'wine',   name:'Вино',               emoji:'🍷', from:{grape:3},      time:180, price:6500, xp:480, lvl:18, cost:400000},
+];
+const FISH = [
+  {id:'f1', name:'Карась',      emoji:'🐟', price:10,   xp:2,   w:60},
+  {id:'f2', name:'Рыбка-клоун', emoji:'🐠', price:28,   xp:5,   w:25},
+  {id:'f3', name:'Фугу',        emoji:'🐡', price:70,   xp:10,  w:10},
+  {id:'f4', name:'Краб',        emoji:'🦀', price:140,  xp:18,  w:4,   rare:1},
+  {id:'f5', name:'Осьминог',    emoji:'🐙', price:400,  xp:40,  w:1.5, rare:1},
+  {id:'f6', name:'Акула',       emoji:'🦈', price:1200, xp:100, w:0.4, rare:1},
+];
 const ANIMALS = [
   {id:'chicken', name:'Курица', emoji:'🐔', base:60,     inc:0.3, lvl:2},
   {id:'cow',     name:'Корова', emoji:'🐄', base:600,    inc:2.5, lvl:5},
@@ -157,23 +310,44 @@ const ANIMALS = [
   {id:'pig',     name:'Свинья', emoji:'🐖', base:25000,  inc:70,  lvl:13},
   {id:'bee',     name:'Улей',   emoji:'🐝', base:150000, inc:320, lvl:17},
 ];
-
-const UPS = [
-  {id:'growth', emoji:'🧪', name:'Удобрение', max:15, cost:l=>Math.round(100*Math.pow(1.7,l)),
-    desc:l=>'Растения растут быстрее. Сейчас: −'+Math.round((1-Math.pow(0.92,l))*100)+'% времени'},
-  {id:'price',  emoji:'🏪', name:'Фермерский рынок', max:20, cost:l=>Math.round(150*Math.pow(1.7,l)),
-    desc:l=>'Выше цены продажи и доход животных. Сейчас: +'+(l*10)+'%'},
-  {id:'farmer', emoji:'🧑‍🌾', name:'Помощник-сборщик', max:10, cost:l=>Math.round(250*Math.pow(1.9,l)),
-    desc:l=>'Сам собирает спелый урожай. Сейчас: '+(l*0.5)+' грядки/сек'},
-  {id:'sower',  emoji:'🌱', name:'Помощник-сеятель', max:10, cost:l=>Math.round(400*Math.pow(1.9,l)),
-    desc:l=>'Сам сажает выбранную культуру на пустые грядки. Сейчас: '+(l*0.5)+' грядки/сек'},
+const DECOR = [
+  {id:'flower',  name:'Клумба',   emoji:'🌷', cost:200,    cozy:2,  lvl:1},
+  {id:'tree',    name:'Яблоня',   emoji:'🌳', cost:600,    cozy:4,  lvl:3},
+  {id:'bench',   name:'Скамейка', emoji:'🪑', cost:1500,   cozy:6,  lvl:6},
+  {id:'lantern', name:'Фонарь',   emoji:'🏮', cost:4000,   cozy:10, lvl:9},
+  {id:'fountain',name:'Фонтан',   emoji:'⛲', cost:12000,  cozy:16, lvl:12},
+  {id:'house',   name:'Домик',    emoji:'🏡', cost:40000,  cozy:30, lvl:15},
+  {id:'swan',    name:'Лебедь',   emoji:'🦢', cost:100000, cozy:50, lvl:18},
 ];
+const UPS = [
+  {id:'growth', emoji:'🧪', name:'Удобрение', max:15, lvl:1, cost:l=>Math.round(100*Math.pow(1.7,l)),
+    desc:l=>'Растения растут быстрее. Сейчас: −'+Math.round((1-Math.pow(0.92,l))*100)+'% времени'},
+  {id:'price',  emoji:'🏪', name:'Фермерский рынок', max:20, lvl:1, cost:l=>Math.round(150*Math.pow(1.7,l)),
+    desc:l=>'Выше цены продажи и доход животных. Сейчас: +'+(l*10)+'%'},
+  {id:'farmer', emoji:'🧑‍🌾', name:'Помощник-сборщик', max:10, lvl:1, cost:l=>Math.round(250*Math.pow(1.9,l)),
+    desc:l=>'Сам собирает спелый урожай. Сейчас: '+(l*0.5)+' грядки/сек'},
+  {id:'sower',  emoji:'🌱', name:'Помощник-сеятель', max:10, lvl:1, cost:l=>Math.round(400*Math.pow(1.9,l)),
+    desc:l=>'Сам сажает выбранную культуру на пустые грядки. Сейчас: '+(l*0.5)+' грядки/сек'},
+  {id:'craft',  emoji:'🔥', name:'Печь и жернова', max:10, lvl:3, cost:l=>Math.round(500*Math.pow(1.8,l)),
+    desc:l=>'Мастерская работает быстрее. Сейчас: −'+Math.round((1-Math.pow(0.9,l))*100)+'% времени'},
+  {id:'rod',    emoji:'🎣', name:'Хорошая удочка', max:10, lvl:POND_LVL, cost:l=>Math.round(300*Math.pow(1.7,l)),
+    desc:l=>'Рыба клюёт быстрее, а редкая попадается чаще. Сейчас: уровень '+l},
+];
+const CBY = {}, GBY = {}, IBY = {}, UBY = {};
+CROPS.forEach(c => { CBY[c.id] = c; IBY[c.id] = c; });
+GOODS.forEach(g => { GBY[g.id] = g; IBY[g.id] = g; });
+FISH.forEach(f => { f.fish = 1; IBY[f.id] = f; });
+UPS.forEach(u => UBY[u.id] = u);
+const ITEMS = [].concat(CROPS, GOODS, FISH);
 
-/* ---------- состояние ---------- */
+/* ================= состояние ================= */
 function defaultState(){
   return {coins:15, xp:0, level:1, unlocked:6, plots:Array(MAX_PLOTS).fill(null), inv:{},
-    up:{growth:0,price:0,farmer:0,sower:0}, an:{}, sel:'wheat', orders:[], autoSell:false,
-    sound:true, last:Date.now(), totalHarvest:0};
+    up:{growth:0,price:0,farmer:0,sower:0,craft:0,rod:0}, an:{}, sel:'wheat', orders:[],
+    autoSell:false, sound:true, music:false, last:Date.now(), totalHarvest:0,
+    built:{}, craft:{}, decor:{}, fishSeen:{}, ach:{},
+    stats:{earned:0, orders:0, golden:0, fish:0, crafted:0, butterflies:0, playSec:0},
+    daily:{last:'', lastT:0, streak:0}, pres:{n:0, ears:0}};
 }
 function load(){
   const d = defaultState();
@@ -182,10 +356,15 @@ function load(){
     if(raw){
       const o = JSON.parse(raw);
       const s = Object.assign(d, o);
-      s.up = Object.assign(defaultState().up, o.up || {});
-      s.an = o.an || {}; s.inv = o.inv || {};
-      s.plots = (o.plots || []).concat(Array(MAX_PLOTS).fill(null)).slice(0, MAX_PLOTS);
-      s.orders = (o.orders || []).filter(x => x && CBY[x.c]);
+      ['up','stats','daily','pres'].forEach(k => s[k] = Object.assign(defaultState()[k], o[k] || {}));
+      ['an','inv','ach','decor','built','craft','fishSeen'].forEach(k => s[k] = o[k] || {});
+      const now = Date.now();
+      s.plots = (o.plots || []).concat(Array(MAX_PLOTS).fill(null)).slice(0, MAX_PLOTS).map(p => {
+        if(!p || !CBY[p.c]) return null;
+        if(typeof p.p === 'number') return p;
+        return {c:p.c, p:Math.max(0, now - (p.t || now)), d:p.d, g:p.g};   // старый формат сохранения
+      });
+      s.orders = (o.orders || []).filter(x => x && IBY[x.c]);
       return s;
     }
   }catch(e){}
@@ -199,15 +378,19 @@ function save(){
 }
 let S = load();
 
-/* ---------- формулы ---------- */
-const mult = () => 1 + 0.1 * S.up.price;
-const growTime = c => c.time * 1000 * Math.pow(0.92, S.up.growth);
+/* ================= формулы ================= */
+const cozy = () => DECOR.reduce((s,d) => s + (S.decor[d.id] ? d.cozy : 0), 0);
+const mult = () => 1 + 0.1 * S.up.price + 0.003 * cozy() + 0.1 * S.pres.ears;
+const growTime = c => c.time * 1000 * Math.pow(0.92, S.up.growth) / (1 + 0.03 * S.pres.ears);
+const craftTime = g => g.time * 1000 * Math.pow(0.9, S.up.craft);
 const animalCost = a => Math.round(a.base * Math.pow(1.15, S.an[a.id] || 0));
+const totalAnimals = () => ANIMALS.reduce((s,a) => s + (S.an[a.id] || 0), 0);
 const dps = () => ANIMALS.reduce((s,a) => s + (S.an[a.id] || 0) * a.inc, 0) * mult();
 const plotCost = () => Math.round(40 * Math.pow(1.4, S.unlocked - 6));
 const xpNeed = l => Math.floor(20 * Math.pow(l, 1.5));
-const orderReward = o => Math.round(o.q * CBY[o.c].price * 1.5 * mult());
-const orderXp = o => Math.round(o.q * CBY[o.c].xp * 1.5) + 2;
+const orderReward = o => Math.round(o.q * IBY[o.c].price * 1.5 * mult());
+const orderXp = o => Math.round(o.q * IBY[o.c].xp * 1.5) + 2;
+const earn = x => { S.coins += x; S.stats.earned += x; };
 
 function fmt(n){
   n = Math.floor(n);
@@ -223,21 +406,27 @@ function fmtTime(s){
   if(s < 3600) return Math.floor(s/60) + 'м' + (s%60 ? ' ' + (s%60) + 'с' : '');
   return Math.floor(s/3600) + 'ч ' + Math.floor((s%3600)/60) + 'м';
 }
+function hr(str){ let h = 2166136261; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; }
 
-/* ---------- звук / уведомления ---------- */
+/* ================= звук, музыка, уведомления ================= */
 let ac = null, lastSfx = 0;
-function beep(freq, dur=0.08, type='sine', vol=0.04, delay=0){
-  if(!S.sound) return;
+function ensureAC(){
+  try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === 'suspended') ac.resume(); }catch(e){ ac = null; }
+  return ac;
+}
+function tone(freq, dur, type, vol, delay, attack){
+  if(!ac || ac.state !== 'running') return;
   try{
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.value = freq;
-    const t = ac.currentTime + delay;
-    g.gain.setValueAtTime(vol, t);
+    const t = ac.currentTime + (delay || 0), a = attack || 0.005;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + a);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
   }catch(e){}
 }
+function beep(freq, dur=0.08, type='sine', vol=0.04, delay=0){ if(S.sound){ ensureAC(); tone(freq, dur, type, vol, delay); } }
 const quiet = () => { const n = performance.now(); if(n - lastSfx < 60) return true; lastSfx = n; return false; };
 const sfx = {
   plant:()=>{ if(!quiet()) beep(330,.07,'triangle'); },
@@ -245,7 +434,17 @@ const sfx = {
   coin:()=>{ beep(880,.06,'square',.025); beep(1175,.09,'square',.025,.06); },
   level:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.15,'triangle',.05,i*.1)),
   err:()=>{ if(!quiet()) beep(160,.12,'sawtooth',.03); },
+  bite:()=>{ beep(1000,.1,'square',.03); beep(1300,.12,'square',.03,.12); },
 };
+const PENT = [0,2,4,7,9,12,14,16,19];
+function musicStep(){
+  if(!S.music || !ac || ac.state !== 'running') return;
+  const day = lightLevel() > 0.45;
+  const root = day ? 261.63 : 196;
+  const semi = PENT[Math.floor(Math.random() * PENT.length)];
+  tone(root * Math.pow(2, semi/12), 1.8, 'sine', 0.022, 0, 0.12);
+  if(Math.random() < 0.3) tone(root * Math.pow(2, PENT[Math.floor(Math.random()*4)]/12) / 2, 3, 'triangle', 0.016, 0.1, 0.4);
+}
 function toast(t){
   const box = $('#toasts');
   while(box.children.length >= 4) box.firstChild.remove();
@@ -261,7 +460,46 @@ function floatAt(el, text, cls=''){
   document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
 }
 
-/* ---------- игровые действия ---------- */
+/* ================= небо и погода ================= */
+function lightLevel(t){
+  const ph = ((t || Date.now()) % DAY_LEN) / DAY_LEN;
+  const raw = -Math.cos(2 * Math.PI * ph);
+  return Math.max(0, Math.min(1, (raw + 0.6) / 0.8));
+}
+let weather = {rain:false, until:Date.now() + 120000 + Math.random() * 120000};
+function weatherStep(now){
+  if(now < weather.until) return;
+  if(weather.rain){
+    weather = {rain:false, until:now + (150 + Math.random() * 200) * 1000};
+    toast('☀️ Дождь закончился');
+  } else if(Math.random() < 0.6){
+    weather.until = now + 60000;
+  } else {
+    weather = {rain:true, until:now + (60 + Math.random() * 90) * 1000};
+    toast('🌧️ Пошёл дождь: растения растут на 30% быстрее!');
+  }
+}
+const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+const mixc = (d, n, t) => 'rgb(' + lerp(d[0],n[0],t) + ',' + lerp(d[1],n[1],t) + ',' + lerp(d[2],n[2],t) + ')';
+function updateSky(){
+  const now = Date.now(), L = lightLevel(now), night = 1 - L;
+  const ph = (now % DAY_LEN) / DAY_LEN;
+  $('#night').style.background = 'rgba(8,16,70,' + (night * 0.42).toFixed(3) + ')';
+  $('#flies').style.opacity = Math.max(0, (night - 0.3) / 0.7).toFixed(2);
+  document.body.style.background = 'linear-gradient(' + mixc([174,224,255],[15,27,61],night) + ' 0,' +
+    mixc([217,242,255],[34,51,95],night) + ' 160px,' + mixc([182,224,138],[52,92,52],night) + ' 360px,' +
+    mixc([140,200,90],[35,70,40],night) + ' 100%) fixed';
+  let ic, tx;
+  if(L > 0.85){ ic = '☀️'; tx = 'День'; }
+  else if(L > 0.25){ ic = ph < 0.5 ? '🌅' : '🌇'; tx = ph < 0.5 ? 'Утро' : 'Вечер'; }
+  else { ic = '🌙'; tx = 'Ночь'; }
+  $('#skyIc').textContent = weather.rain ? '🌧️' : ic;
+  $('#skyTx').textContent = tx;
+  $('#skySub').textContent = weather.rain ? 'Дождь: рост +30%' : 'Ясно';
+  $('#rain').classList.toggle('on', weather.rain);
+}
+
+/* ================= игровые действия ================= */
 function addXp(x){
   S.xp += x;
   let up = false;
@@ -271,8 +509,12 @@ function addXp(x){
     toast('🎉 Уровень ' + S.level + '! Бонус: ' + bonus + ' 🪙');
     CROPS.filter(c => c.lvl === S.level).forEach(c => toast('Новая культура: ' + c.emoji + ' ' + c.name));
     ANIMALS.filter(a => a.lvl === S.level).forEach(a => toast('Новое животное: ' + a.emoji + ' ' + a.name));
+    GOODS.filter(g => g.lvl === S.level).forEach(g => toast('Можно построить: ' + g.emoji + ' ' + g.name));
+    DECOR.filter(d => d.lvl === S.level && S.level > 1).forEach(d => toast('Новое украшение: ' + d.emoji + ' ' + d.name));
+    if(S.level === POND_LVL) toast('🎣 Открылся пруд! Загляните на вкладку «Пруд»');
+    if(S.level === PRESTIGE_LVL) toast('🏅 Доступна «Новая ферма» (вкладка «Успехи»)');
   }
-  if(up){ sfx.level(); }
+  if(up) sfx.level();
 }
 function plant(i){
   const c = CBY[S.sel];
@@ -280,23 +522,31 @@ function plant(i){
   if(S.level < c.lvl) return false;
   if(S.coins < c.seed){ warn('Не хватает монет на семена. Пшеница всегда бесплатна 🌾'); return false; }
   S.coins -= c.seed;
-  S.plots[i] = {c:c.id, t:Date.now(), d:growTime(c)};
+  S.plots[i] = {c:c.id, p:0, d:growTime(c), g:Math.random() < 0.03};
   sfx.plant();
   return true;
 }
 function harvest(i, quietly){
   const p = S.plots[i];
-  if(!p || Date.now() - p.t < p.d) return false;
-  const c = CBY[p.c];
-  S.inv[c.id] = (S.inv[c.id] || 0) + 1;
-  S.plots[i] = null; S.totalHarvest++;
-  addXp(c.xp);
-  if(!quietly) floatAt(plotEls[i], '+1 ' + c.emoji);
+  if(!p || p.p < p.d) return false;
+  const c = CBY[p.c], q = p.g ? 5 : 1;
+  S.inv[c.id] = (S.inv[c.id] || 0) + q;
+  S.plots[i] = null; S.totalHarvest += q;
+  if(p.g){
+    S.stats.golden++;
+    toast('✨ Золотой урожай! ×5 ' + c.emoji);
+  }
+  addXp(c.xp * q);
+  if(!quietly) floatAt(plotEls[i], '+' + q + ' ' + c.emoji, p.g ? 'gold' : '');
   sfx.harvest();
   return true;
 }
 function harvestAll(){ let n = 0; for(let i = 0; i < S.unlocked; i++) if(harvest(i)) n++; if(!n) warn('Пока нечего собирать'); }
-function plantAll(){ let n = 0; for(let i = 0; i < S.unlocked; i++){ if(!S.plots[i]){ if(plant(i)) n++; else break; } } if(!n && !S.plots.slice(0,S.unlocked).some(p=>!p)) warn('Все грядки заняты'); }
+function plantAll(){
+  let n = 0;
+  for(let i = 0; i < S.unlocked; i++){ if(!S.plots[i]){ if(plant(i)) n++; else break; } }
+  if(!n && !S.plots.slice(0, S.unlocked).some(p => !p)) warn('Все грядки заняты');
+}
 function buyPlot(){
   if(S.unlocked >= MAX_PLOTS) return;
   const cost = plotCost();
@@ -305,25 +555,37 @@ function buyPlot(){
   floatAt(plotEls[S.unlocked - 1], '-' + fmt(cost) + ' 🪙', 'gold');
   save();
 }
-function reserved(){ const r = {}; S.orders.forEach(o => r[o.c] = (r[o.c] || 0) + o.q); return r; }
+function orderRes(){ const r = {}; S.orders.forEach(o => r[o.c] = (r[o.c] || 0) + o.q); return r; }
+function reserved(){
+  const r = orderRes();
+  GOODS.forEach(g => {
+    const m = S.craft[g.id];
+    if(S.built[g.id] && m && m.on) for(const k in g.from) r[k] = (r[k] || 0) + g.from[k] * 2;
+  });
+  return r;
+}
+const surplus = id => Math.max(0, (S.inv[id] || 0) - (reserved()[id] || 0));
 function sellSurplus(silent){
   const r = reserved(); let total = 0;
-  CROPS.forEach(c => {
-    const n = (S.inv[c.id] || 0) - (r[c.id] || 0);
-    if(n > 0){ total += n * c.price * mult(); S.inv[c.id] -= n; }
+  ITEMS.forEach(it => {
+    const n = (S.inv[it.id] || 0) - (r[it.id] || 0);
+    if(n > 0){ total += n * it.price * mult(); S.inv[it.id] -= n; }
   });
   if(total > 0){
-    S.coins += total;
+    earn(total);
     if(!silent){ sfx.coin(); floatAt($('#btnSell'), '+' + fmt(total) + ' 🪙', 'gold'); }
-  } else if(!silent){ warn('Нет излишков: остальное ждёт заказы 📦'); }
+  } else if(!silent){ warn('Нет излишков: остальное ждёт заказы и мастерскую'); }
 }
 function genOrder(){
-  const avail = CROPS.filter(c => S.level >= c.lvl).slice(-4);
-  let pool = avail.filter(c => !S.orders.some(o => o && o.c === c.id));
-  if(!pool.length) pool = avail;
+  const crops = CROPS.filter(c => S.level >= c.lvl).slice(-4);
+  const goods = GOODS.filter(g => S.built[g.id]).slice(-3);
+  let pool = (goods.length && Math.random() < 0.35) ? goods : crops;
+  let fresh = pool.filter(c => !S.orders.some(o => o && o.c === c.id));
+  if(fresh.length) pool = fresh;
   const c = pool[Math.floor(Math.random() * pool.length)];
   const target = (30 + S.level * 20) * (0.8 + Math.random() * 0.7);
-  const q = Math.max(2, Math.min(40, Math.round(target / c.price)));
+  const isGood = !!GBY[c.id];
+  const q = Math.max(isGood ? 1 : 2, Math.min(isGood ? 15 : 40, Math.round(target / c.price)));
   return {c:c.id, q};
 }
 function fillOrders(){ while(S.orders.length < 3) S.orders.push(genOrder()); }
@@ -331,7 +593,8 @@ function deliver(k){
   const o = S.orders[k]; if(!o) return;
   if((S.inv[o.c] || 0) < o.q) return;
   S.inv[o.c] -= o.q;
-  const r = orderReward(o); S.coins += r;
+  const r = orderReward(o); earn(r);
+  S.stats.orders++;
   S.orders[k] = null; S.orders[k] = genOrder();
   addXp(orderXp(o)); sfx.coin();
   toast('Заказ выполнен: +' + fmt(r) + ' 🪙');
@@ -339,7 +602,7 @@ function deliver(k){
 }
 function skipOrder(k){ S.orders[k] = null; S.orders[k] = genOrder(); sfx.plant(); }
 function buyUp(id){
-  const u = UPS.find(x => x.id === id), l = S.up[id];
+  const u = UBY[id], l = S.up[id];
   if(l >= u.max) return;
   const cost = u.cost(l);
   if(S.coins < cost){ warn('Не хватает монет'); return; }
@@ -350,6 +613,13 @@ function buyAnimal(id){
   if(S.level < a.lvl || S.coins < cost){ warn('Не хватает монет'); return; }
   S.coins -= cost; S.an[id] = (S.an[id] || 0) + 1; sfx.coin(); save();
 }
+function buyDecor(id){
+  const d = DECOR.find(x => x.id === id);
+  if(S.decor[id] || S.level < d.lvl) return;
+  if(S.coins < d.cost){ warn('Не хватает монет'); return; }
+  S.coins -= d.cost; S.decor[id] = 1; sfx.coin(); save();
+  toast(d.emoji + ' ' + d.name + ' украшает ферму! Уют +' + d.cozy);
+}
 function setSel(id){
   const c = CBY[id];
   if(S.level < c.lvl){ warn('Откроется на ' + c.lvl + ' уровне'); return; }
@@ -357,7 +627,173 @@ function setSel(id){
   plotEls.forEach(e => e._g.textContent = c.emoji);
 }
 
-/* ---------- поле ---------- */
+/* ---------- мастерская ---------- */
+function buildGood(id){
+  const g = GBY[id];
+  if(S.built[id] || S.level < g.lvl) return;
+  if(S.coins < g.cost){ warn('Не хватает монет'); return; }
+  S.coins -= g.cost; S.built[id] = true; S.craft[id] = {on:true, p:0, run:false}; sfx.coin(); save();
+}
+function toggleGood(id){ const m = S.craft[id]; if(m) m.on = !m.on; }
+function craftStep(dt){
+  GOODS.forEach(g => {
+    if(!S.built[g.id]) return;
+    const m = S.craft[g.id] || (S.craft[g.id] = {on:true, p:0, run:false});
+    if(!m.on) return;
+    if(!m.run){
+      const orr = orderRes();
+      let ok = true;
+      for(const k in g.from) if((S.inv[k] || 0) - (orr[k] || 0) < g.from[k]){ ok = false; break; }
+      if(ok){ for(const k in g.from) S.inv[k] -= g.from[k]; m.run = true; m.p = 0; }
+    }
+    if(m.run){
+      m.p += dt * 1000;
+      if(m.p >= craftTime(g)){
+        m.run = false; m.p = 0;
+        S.inv[g.id] = (S.inv[g.id] || 0) + 1; S.stats.crafted++;
+        addXp(g.xp);
+      }
+    }
+  });
+}
+
+/* ---------- пруд ---------- */
+let fishing = {st:'idle'};
+function cast(){
+  if(S.level < POND_LVL || fishing.st === 'wait' || fishing.st === 'bite') return;
+  fishing = {st:'wait', until:Date.now() + (4000 + Math.random() * 5000) * Math.pow(0.9, S.up.rod)};
+  sfx.plant();
+}
+function pickFish(){
+  const k = 1 + 0.3 * S.up.rod;
+  const ws = FISH.map(f => f.w * (f.rare ? k : 1));
+  let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+  for(let i = 0; i < FISH.length; i++){ r -= ws[i]; if(r <= 0) return FISH[i]; }
+  return FISH[0];
+}
+function hook(){
+  if(fishing.st !== 'bite') return;
+  const f = pickFish();
+  S.inv[f.id] = (S.inv[f.id] || 0) + 1;
+  S.fishSeen[f.id] = (S.fishSeen[f.id] || 0) + 1;
+  S.stats.fish++;
+  addXp(f.xp); sfx.coin();
+  fishing = {st:'res', fish:f.id};
+}
+function fishStep(now){
+  if(fishing.st === 'wait' && now >= fishing.until){
+    fishing = {st:'bite', until:now + 1800 + 100 * S.up.rod}; sfx.bite();
+  } else if(fishing.st === 'bite' && now >= fishing.until){
+    fishing = {st:'miss'};
+  }
+}
+
+/* ---------- торговец ---------- */
+let merchant = null, nextMerchant = Date.now() + 100000 + Math.random() * 60000;
+function spawnMerchant(){
+  const pool = ITEMS.filter(it => (CBY[it.id] && S.level >= it.lvl) || (GBY[it.id] && S.built[it.id]));
+  if(S.level < 3 || !pool.length){ nextMerchant = Date.now() + 60000; return; }
+  const it = pool[Math.floor(Math.random() * pool.length)];
+  merchant = {id:it.id, until:Date.now() + 90000};
+  $('#merchant').hidden = false;
+  toast('🛒 Приехал торговец! Он скупает ' + it.emoji + ' ' + it.name + ' на 60% дороже');
+}
+function endMerchant(){
+  merchant = null; $('#merchant').hidden = true;
+  nextMerchant = Date.now() + (240 + Math.random() * 180) * 1000;
+}
+function merchantStep(now){
+  if(!merchant){ if(now >= nextMerchant) spawnMerchant(); return; }
+  if(now >= merchant.until){ endMerchant(); return; }
+  const it = IBY[merchant.id], n = surplus(merchant.id);
+  $('#mTitle').textContent = 'Торговец хочет ' + it.emoji + ' ' + it.name + ' (+60% к цене)';
+  $('#mSub').textContent = 'Уедет через ' + fmtTime((merchant.until - now) / 1000) + '. Ваши излишки: ' + n + ' шт. → 🪙 ' + fmt(n * it.price * mult() * 1.6);
+  $('#btnMerch').disabled = n < 1;
+}
+function sellMerchant(){
+  if(!merchant) return;
+  const n = surplus(merchant.id);
+  if(n < 1){ warn('Нет излишков этого товара'); return; }
+  const it = IBY[merchant.id], gain = n * it.price * mult() * 1.6;
+  S.inv[it.id] -= n; earn(gain); sfx.coin();
+  floatAt($('#btnMerch'), '+' + fmt(gain) + ' 🪙', 'gold');
+  toast('Торговец уехал довольный: +' + fmt(gain) + ' 🪙');
+  endMerchant();
+}
+
+/* ---------- подарок дня ---------- */
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const todayMid = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const dailyAvail = () => S.daily.last !== dayKey();
+function claimDaily(){
+  if(!dailyAvail()) return;
+  const t = todayMid();
+  const diff = S.daily.lastT ? Math.round((t - S.daily.lastT) / 86400000) : 99;
+  S.daily.streak = !S.daily.lastT ? 1 : diff === 1 ? S.daily.streak + 1 : Math.max(1, Math.floor(S.daily.streak / 2));
+  S.daily.last = dayKey(); S.daily.lastT = t;
+  let r = Math.round((80 + S.level * 30) * (1 + 0.2 * Math.min(S.daily.streak, 7)));
+  if(S.daily.streak % 7 === 0) r *= 2;
+  earn(r); sfx.level();
+  toast('🎁 Подарок дня: +' + fmt(r) + ' 🪙 (дней подряд: ' + S.daily.streak + ')');
+  save();
+}
+
+/* ---------- достижения ---------- */
+const ACH = [
+  {id:'h1',   name:'Первый урожай',  desc:'Соберите 1 растение',          ok:()=>S.totalHarvest>=1,     r:20},
+  {id:'h100', name:'Огородник',      desc:'Соберите 100 растений',        ok:()=>S.totalHarvest>=100,   r:100},
+  {id:'h1k',  name:'Фермер',         desc:'Соберите 1 000 растений',      ok:()=>S.totalHarvest>=1000,  r:800},
+  {id:'h10k', name:'Агроном',        desc:'Соберите 10 000 растений',     ok:()=>S.totalHarvest>=10000, r:6000},
+  {id:'p12',  name:'Хозяин земли',   desc:'Откройте 12 грядок',           ok:()=>S.unlocked>=12,        r:200},
+  {id:'p36',  name:'Целое поле',     desc:'Откройте все 36 грядок',       ok:()=>S.unlocked>=36,        r:5000},
+  {id:'l5',   name:'Опыт растёт',    desc:'Достигните 5 уровня',          ok:()=>S.level>=5,            r:100},
+  {id:'l10',  name:'Бывалый',        desc:'Достигните 10 уровня',         ok:()=>S.level>=10,           r:500},
+  {id:'l20',  name:'Мастер фермы',   desc:'Достигните 20 уровня',         ok:()=>S.level>=20,           r:3000},
+  {id:'l30',  name:'Легенда',        desc:'Достигните 30 уровня',         ok:()=>S.level>=30,           r:20000},
+  {id:'o10',  name:'Надёжный поставщик', desc:'Выполните 10 заказов',     ok:()=>S.stats.orders>=10,    r:150},
+  {id:'o50',  name:'Любимец города', desc:'Выполните 50 заказов',         ok:()=>S.stats.orders>=50,    r:1000},
+  {id:'o200', name:'Король заказов', desc:'Выполните 200 заказов',        ok:()=>S.stats.orders>=200,   r:8000},
+  {id:'a10',  name:'Небольшое стадо',desc:'Заведите 10 животных',         ok:()=>totalAnimals()>=10,    r:300},
+  {id:'a50',  name:'Большой двор',   desc:'Заведите 50 животных',         ok:()=>totalAnimals()>=50,    r:5000},
+  {id:'e10k', name:'Первые деньги',  desc:'Заработайте 10 000 монет',     ok:()=>S.stats.earned>=1e4,   r:200},
+  {id:'e1m',  name:'Миллионер',      desc:'Заработайте 1 000 000 монет',  ok:()=>S.stats.earned>=1e6,   r:15000},
+  {id:'g1',   name:'Золотая находка',desc:'Найдите золотой урожай',       ok:()=>S.stats.golden>=1,     r:300},
+  {id:'g10',  name:'Везунчик',       desc:'Найдите 10 золотых урожаев',   ok:()=>S.stats.golden>=10,    r:3000},
+  {id:'f10',  name:'Рыбак',          desc:'Поймайте 10 рыб',              ok:()=>S.stats.fish>=10,      r:200},
+  {id:'f100', name:'Морской волк',   desc:'Поймайте 100 рыб',             ok:()=>S.stats.fish>=100,     r:3000},
+  {id:'c20',  name:'Повар',          desc:'Изготовьте 20 товаров',        ok:()=>S.stats.crafted>=20,   r:300},
+  {id:'c200', name:'Мастер-пекарь',  desc:'Изготовьте 200 товаров',       ok:()=>S.stats.crafted>=200,  r:4000},
+  {id:'b5',   name:'Друг бабочек',   desc:'Поймайте 5 бабочек',           ok:()=>S.stats.butterflies>=5,r:250},
+  {id:'hp',   name:'Ферма сама работает', desc:'Наймите обоих помощников',ok:()=>S.up.farmer>=1&&S.up.sower>=1, r:200},
+  {id:'d1',   name:'Уютный уголок',  desc:'Купите все украшения',         ok:()=>DECOR.every(d=>S.decor[d.id]), r:5000},
+  {id:'s7',   name:'Постоянный гость',desc:'Заберите подарок 7 дней подряд', ok:()=>S.daily.streak>=7, r:500},
+  {id:'pr1',  name:'Новая глава',    desc:'Начните новую ферму',          ok:()=>S.pres.n>=1,           r:5000},
+];
+function checkAch(){
+  ACH.forEach(a => {
+    if(!S.ach[a.id] && a.ok()){
+      S.ach[a.id] = true; S.coins += a.r; sfx.level();
+      toast('🏆 ' + a.name + '! +' + fmt(a.r) + ' 🪙');
+    }
+  });
+}
+
+/* ---------- новая ферма (престиж) ---------- */
+const prestigeEars = () => Math.max(1, Math.floor((S.level - 10) / 5));
+function doPrestige(){
+  if(S.level < PRESTIGE_LVL) return;
+  const ears = prestigeEars();
+  if(!confirm('Начать новую ферму?\n\nВы получите ' + ears + ' 🏅 золотых колосков: каждый даёт +10% к доходу и +3% к скорости роста НАВСЕГДА.\n' +
+              'Сбросятся: монеты, уровень, грядки, животные, улучшения, постройки, украшения.\nСохранятся: достижения, статистика, колоски.')) return;
+  const keep = {ach:S.ach, stats:S.stats, daily:S.daily, pres:{n:S.pres.n + 1, ears:S.pres.ears + ears},
+    sound:S.sound, music:S.music, autoSell:S.autoSell, fishSeen:S.fishSeen};
+  S = Object.assign(defaultState(), keep);
+  fillOrders(); merchant = null; $('#merchant').hidden = true; fishing = {st:'idle'};
+  setSel('wheat'); save(); renderPanel(true);
+  toast('🏅 Новая ферма! Колосков: ' + S.pres.ears);
+}
+
+/* ================= поле ================= */
 const plotEls = [];
 const fieldEl = $('#field');
 for(let i = 0; i < MAX_PLOTS; i++){
@@ -367,71 +803,110 @@ for(let i = 0; i < MAX_PLOTS; i++){
   e._g = e.children[0]; e._c = e.children[1]; e._bw = e.children[2]; e._b = e._bw.firstChild; e._t = e.children[3];
   fieldEl.appendChild(e); plotEls.push(e);
 }
-function updatePlot(i, now){
+let curRate = 1;
+function updatePlot(i){
   const e = plotEls[i], p = S.plots[i];
   let st, pr = 0;
   if(i >= S.unlocked) st = (i === S.unlocked) ? (S.coins >= plotCost() ? 'buy ok' : 'buy') : 'locked';
   else if(!p) st = 'empty';
-  else { pr = (now - p.t) / p.d; st = pr >= 1 ? 'ripe' : 'grow'; }
+  else { pr = p.p / p.d; st = pr >= 1 ? 'ripe' : 'grow'; if(p.g) st += ' gold'; }
+  const base = st.split(' ')[0];
   if(e._s !== st){
     e._s = st; e.className = 'plot ' + st; e._stage = null;
     e._c.style.transform = ''; e._bw.style.display = 'none'; e._t.textContent = '';
-    if(st === 'locked') e._c.textContent = '🔒';
-    else if(st.indexOf('buy') === 0) e._c.textContent = '➕';
-    else if(st === 'empty') e._c.textContent = '';
-    else if(st === 'ripe') e._c.textContent = CBY[p.c].emoji;
+    if(base === 'locked') e._c.textContent = '🔒';
+    else if(base === 'buy') e._c.textContent = '➕';
+    else if(base === 'empty') e._c.textContent = '';
+    else if(base === 'ripe') e._c.textContent = CBY[p.c].emoji;
     else e._bw.style.display = 'block';
   }
-  if(st.indexOf('buy') === 0){
+  if(base === 'buy'){
     const t = '🪙 ' + fmt(plotCost()); if(e._t.textContent !== t) e._t.textContent = t;
-  } else if(st === 'grow'){
+  } else if(base === 'grow'){
     const stage = pr < 0.34 ? '🌱' : '🌿';
     if(e._stage !== stage){ e._c.textContent = stage; e._stage = stage; }
     e._c.style.transform = 'scale(' + (0.55 + 0.45 * pr) + ')';
     e._b.style.width = (pr * 100) + '%';
-    e._t.textContent = fmtTime((1 - pr) * p.d / 1000);
-  } else if(st === 'ripe'){
+    e._t.textContent = fmtTime((p.d - p.p) / 1000 / curRate);
+  } else if(base === 'ripe'){
     const em = CBY[p.c].emoji; if(e._c.textContent !== em) e._c.textContent = em;
   }
 }
 
-/* перетаскивание мышью */
+/* перетаскивание: мышь и палец */
 let dragging = false, lastDrag = -1;
 function act(i, drag){
   if(i >= S.unlocked){ if(!drag && i === S.unlocked) buyPlot(); return; }
   const p = S.plots[i];
   if(!p) plant(i);
-  else if(Date.now() - p.t >= p.d) harvest(i);
+  else if(p.p >= p.d) harvest(i);
 }
-fieldEl.addEventListener('mousedown', ev => {
+fieldEl.addEventListener('pointerdown', ev => {
   const pe = ev.target.closest('.plot'); if(!pe) return;
   ev.preventDefault(); dragging = true; lastDrag = +pe.dataset.i; act(lastDrag, false);
 });
-fieldEl.addEventListener('mouseover', ev => {
+fieldEl.addEventListener('pointermove', ev => {
   if(!dragging) return;
-  const pe = ev.target.closest('.plot'); if(!pe) return;
+  const el = document.elementFromPoint(ev.clientX, ev.clientY);
+  const pe = el && el.closest ? el.closest('.plot') : null; if(!pe) return;
   const i = +pe.dataset.i; if(i === lastDrag) return;
   lastDrag = i; act(i, true);
 });
-window.addEventListener('mouseup', () => { dragging = false; lastDrag = -1; });
+const endDrag = () => { dragging = false; lastDrag = -1; };
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
 
-/* ---------- панели ---------- */
+/* ================= луг: животные и украшения ================= */
+let lastPasture = '';
+function renderPasture(){
+  const sig = ANIMALS.map(a => Math.min(S.an[a.id] || 0, 5)).join(',') + '|' + DECOR.map(d => S.decor[d.id] ? 1 : 0).join('');
+  if(sig === lastPasture) return;
+  lastPasture = sig;
+  let html = '', any = false;
+  ANIMALS.forEach(a => {
+    const n = Math.min(S.an[a.id] || 0, 5);
+    for(let k = 0; k < n; k++){
+      any = true;
+      const d = 6 + hr(a.id + k + 'd') * 8, A = hr(a.id + k + 'a') * 40, B = 50 + hr(a.id + k + 'b') * 42;
+      const bot = 6 + hr(a.id + k + 'y') * 42, delay = -hr(a.id + k + 'z') * d * 2;
+      html += '<div class="walker" data-a="' + a.id + '" style="--d:' + d.toFixed(1) + 's;--a:' + A.toFixed(0) + '%;--b:' + B.toFixed(0) +
+        '%;bottom:' + bot.toFixed(0) + 'px;animation-delay:' + delay.toFixed(1) + 's"><span class="flip" style="animation-delay:' + delay.toFixed(1) +
+        's"><span class="hop">' + a.emoji + '</span></span></div>';
+    }
+  });
+  const dec = DECOR.filter(d => S.decor[d.id]);
+  if(dec.length){ any = true; html += '<div class="yard">' + dec.map(d => '<span>' + d.emoji + '</span>').join('') + '</div>'; }
+  if(!any) html = '<div class="hintp">Здесь будут гулять ваши животные и стоять украшения 🌷🐄</div>';
+  $('#pasture').innerHTML = html;
+}
+$('#pasture').addEventListener('click', ev => {
+  const w = ev.target.closest('.walker'); if(!w) return;
+  const now = Date.now();
+  if(w._pet && now - w._pet < 8000){ floatAt(w, '❤️'); return; }
+  w._pet = now;
+  const a = ANIMALS.find(x => x.id === w.dataset.a);
+  const bonus = Math.max(1, a.inc * mult() * 5);
+  earn(bonus); floatAt(w, '❤️ +' + fmtRate(bonus), 'gold'); sfx.plant();
+});
+
+/* ================= панели ================= */
 let tab = 'seeds', lastHtml = '';
 function htmlSeeds(){
-  return CROPS.map((c, i) => {
-    const lock = S.level < c.lvl, sel = S.sel === c.id;
-    return '<div class="item pick ' + (sel ? 'sel ' : '') + (lock ? 'lock' : '') + '" data-act="sel" data-id="' + c.id + '">' +
-      '<div class="ic">' + (lock ? '🔒' : c.emoji) + '</div>' +
-      '<div class="tx"><b>' + (i + 1) + '. ' + c.name + '</b><small>' +
-      (lock ? 'Откроется на ' + c.lvl + ' уровне'
-            : '⏱ ' + fmtTime(growTime(c) / 1000) + ' · 🪙 ' + fmt(c.price * mult()) + ' · семя: ' + (c.seed ? fmt(c.seed) : 'бесплатно')) +
-      '</small></div>' + (sel ? '<span class="badge">сажаем</span>' : '') + '</div>';
-  }).join('');
+  return '<div class="note">✨ Каждое растение с шансом 3% вырастает <b>золотым</b>: урожай ×5. Клавиши 1–8 выбирают культуру.</div>' +
+    CROPS.map((c, i) => {
+      const lock = S.level < c.lvl, sel = S.sel === c.id;
+      return '<div class="item pick ' + (sel ? 'sel ' : '') + (lock ? 'lock' : '') + '" data-act="sel" data-id="' + c.id + '">' +
+        '<div class="ic">' + (lock ? '🔒' : c.emoji) + '</div>' +
+        '<div class="tx"><b>' + (i + 1) + '. ' + c.name + '</b><small>' +
+        (lock ? 'Откроется на ' + c.lvl + ' уровне'
+              : '⏱ ' + fmtTime(growTime(c) / 1000) + ' · 🪙 ' + fmt(c.price * mult()) + ' · семя: ' + (c.seed ? fmt(c.seed) : 'бесплатно')) +
+        '</small></div>' + (sel ? '<span class="badge">сажаем</span>' : '') + '</div>';
+    }).join('');
 }
 function htmlOrders(){
-  return '<div class="note">Заказы не сгорают и не ограничены по времени. За них платят на 50% больше, чем на рынке.</div>' +
+  return '<div class="note">Заказы не сгорают и не ограничены по времени. За них платят на 50% больше, чем на рынке. Иногда просят товары из мастерской.</div>' +
     S.orders.map((o, k) => {
-      const c = CBY[o.c], have = S.inv[o.c] || 0, ok = have >= o.q;
+      const c = IBY[o.c], have = S.inv[o.c] || 0, ok = have >= o.q;
       return '<div class="item ' + (ok ? 'ready' : '') + '">' +
         '<div class="ic">' + c.emoji + '</div>' +
         '<div class="tx"><b>' + c.name + ' × ' + o.q + '</b><small>В амбаре: ' + have + ' из ' + o.q +
@@ -440,9 +915,40 @@ function htmlOrders(){
         '<button class="btn sm ghostb" data-act="skip" data-k="' + k + '" title="Заменить заказ">↻</button></div>';
     }).join('');
 }
+function ingText(g){ return Object.keys(g.from).map(k => g.from[k] + ' ' + IBY[k].emoji).join(' + '); }
+function htmlCraft(){
+  return '<div class="note">Постройки сами перерабатывают урожай в дорогие товары, пока включены. Сырьё, нужное заказам, они не трогают.</div>' +
+    GOODS.map(g => {
+      const lock = S.level < g.lvl, built = S.built[g.id], m = S.craft[g.id] || {};
+      let right = '', extra = '', sub = '';
+      if(lock){ sub = 'Откроется на ' + g.lvl + ' уровне'; }
+      else {
+        sub = ingText(g) + ' → ' + g.emoji + ' · ⏱ ' + fmtTime(craftTime(g) / 1000) + ' · 🪙 ' + fmt(g.price * mult());
+        if(!built) right = '<button class="btn sm" data-act="build" data-id="' + g.id + '"' + (S.coins >= g.cost ? '' : ' disabled') + '>🪙 ' + fmt(g.cost) + '</button>';
+        else {
+          right = '<button class="btn sm ' + (m.on ? '' : 'ghostb') + '" data-act="toggle" data-id="' + g.id + '">' + (m.on ? '⏸ Пауза' : '▶ Пуск') + '</button>';
+          extra = '<div class="mbar"><i data-cp="' + g.id + '"></i></div>';
+          sub += '<br>В амбаре: ' + (S.inv[g.id] || 0) + (m.on && !m.run ? ' · ждёт сырьё' : '');
+        }
+      }
+      return '<div class="item' + (lock ? ' lock' : '') + '"><div class="ic">' + (lock ? '🔒' : g.emoji) + '</div>' +
+        '<div class="tx"><b>' + g.name + '</b><small>' + sub + '</small>' + extra + '</div>' + right + '</div>';
+    }).join('');
+}
+function htmlAnimals(){
+  return '<div class="note">Животные приносят монеты сами, в том числе пока вас нет (примерно 70% дохода). Кормить их не нужно 🙂 Нажмите на животное на лугу, чтобы погладить.<br><b>Сейчас: +' + fmtRate(dps()) + ' 🪙/сек</b></div>' +
+    ANIMALS.map(a => {
+      const n = S.an[a.id] || 0, lock = S.level < a.lvl, cost = animalCost(a);
+      return '<div class="item' + (lock ? ' lock' : '') + '"><div class="ic">' + (lock ? '🔒' : a.emoji) + '</div>' +
+        '<div class="tx"><b>' + a.name + (n ? ' × ' + n : '') + '</b><small>' +
+        (lock ? 'Откроется на ' + a.lvl + ' уровне' : '+' + fmtRate(a.inc * mult()) + ' 🪙/сек каждая') + '</small></div>' +
+        (lock ? '' : '<button class="btn sm" data-act="animal" data-id="' + a.id + '"' + (S.coins >= cost ? '' : ' disabled') + '>🪙 ' + fmt(cost) + '</button>') +
+        '</div>';
+    }).join('');
+}
 function htmlUps(){
   return '<div class="note">Новые грядки покупаются прямо на поле: нажмите на плитку с «➕».</div>' +
-    UPS.map(u => {
+    UPS.filter(u => S.level >= u.lvl).map(u => {
       const l = S.up[u.id], maxed = l >= u.max, cost = u.cost(l);
       return '<div class="item"><div class="ic">' + u.emoji + '</div>' +
         '<div class="tx"><b>' + u.name + '</b><small>' + u.desc(l) + '</small>' +
@@ -452,18 +958,47 @@ function htmlUps(){
         '</div>';
     }).join('');
 }
-function htmlAnimals(){
-  return '<div class="note">Животные приносят монеты сами, в том числе пока вас нет (примерно 70% дохода). Кормить их не нужно 🙂<br><b>Сейчас: +' + fmtRate(dps()) + ' 🪙/сек</b></div>' +
-    ANIMALS.map(a => {
-      const n = S.an[a.id] || 0, lock = S.level < a.lvl, cost = animalCost(a);
-      return '<div class="item' + (lock ? ' lock' : '') + '" style="cursor:default"><div class="ic">' + (lock ? '🔒' : a.emoji) + '</div>' +
-        '<div class="tx"><b>' + a.name + (n ? ' × ' + n : '') + '</b><small>' +
-        (lock ? 'Откроется на ' + a.lvl + ' уровне' : '+' + fmtRate(a.inc * mult()) + ' 🪙/сек каждая') + '</small></div>' +
-        (lock ? '' : '<button class="btn sm" data-act="animal" data-id="' + a.id + '"' + (S.coins >= cost ? '' : ' disabled') + '>🪙 ' + fmt(cost) + '</button>') +
-        '</div>';
+function htmlPond(){
+  if(S.level < POND_LVL) return '<div class="note">🎣 Пруд откроется на ' + POND_LVL + ' уровне. Там можно спокойно ловить рыбу: без штрафов, если упустили.</div>';
+  const f = fishing; let top;
+  if(f.st === 'wait') top = '<div class="pond"><div class="bob">🎣</div><p>Ждём поклёвку…</p></div>';
+  else if(f.st === 'bite') top = '<div class="pond"><p>Клюёт!</p><button class="btn gold xl" data-act="hook">❗ Подсечь!</button></div>';
+  else {
+    let msg = 'Заброс — и немного терпения. Рыба ловится без спешки 🙂';
+    if(f.st === 'res'){ const x = IBY[f.fish]; msg = 'Поймали: ' + x.emoji + ' ' + x.name + '! (🪙 ' + fmt(x.price * mult()) + ')'; }
+    else if(f.st === 'miss') msg = 'Рыба ушла. Ничего страшного, попробуйте ещё раз.';
+    top = '<div class="pond"><p>' + msg + '</p><button class="btn" data-act="cast">🎣 Забросить удочку</button></div>';
+  }
+  const col = FISH.map(x => '<div class="item" style="padding:6px 10px"><div class="ic" style="font-size:24px">' + (S.fishSeen[x.id] ? x.emoji : '❔') + '</div>' +
+    '<div class="tx"><b style="font-size:13px">' + (S.fishSeen[x.id] ? x.name : 'Неизвестно') + '</b><small>Поймано: ' + (S.fishSeen[x.id] || 0) + (x.rare ? ' · редкая' : '') + '</small></div></div>').join('');
+  return top + '<div class="note">Улучшение «Хорошая удочка» ускоряет клёв и повышает шанс редкой рыбы.</div><b>Коллекция</b>' + col;
+}
+function htmlYard(){
+  const c = cozy();
+  return '<div class="note">Украшения радуют глаз и дают <b>уют</b>: каждое очко уюта даёт +0.3% к ценам и доходу.<br><b>Уют: ' + c + ' → +' + (c * 0.3).toFixed(1) + '%</b></div>' +
+    DECOR.map(d => {
+      const own = S.decor[d.id], lock = S.level < d.lvl;
+      return '<div class="item' + (lock ? ' lock' : '') + (own ? ' done' : '') + '"><div class="ic">' + (lock ? '🔒' : d.emoji) + '</div>' +
+        '<div class="tx"><b>' + d.name + '</b><small>' + (lock ? 'Откроется на ' + d.lvl + ' уровне' : 'Уют +' + d.cozy) + '</small></div>' +
+        (own ? '<span class="badge">куплено</span>' : lock ? '' : '<button class="btn sm" data-act="decor" data-id="' + d.id + '"' + (S.coins >= d.cost ? '' : ' disabled') + '>🪙 ' + fmt(d.cost) + '</button>') + '</div>';
     }).join('');
 }
-const PANELS = {seeds:htmlSeeds, orders:htmlOrders, ups:htmlUps, animals:htmlAnimals};
+function htmlAch(){
+  const st = S.stats, done = ACH.filter(a => S.ach[a.id]).length;
+  let pres;
+  if(S.level < PRESTIGE_LVL) pres = '<div class="note">🏅 <b>Новая ферма</b> откроется на ' + PRESTIGE_LVL + ' уровне: начните заново и получите постоянные бонусы.</div>';
+  else pres = '<div class="item ready"><div class="ic">🏅</div><div class="tx"><b>Новая ферма</b><small>Получите ' + prestigeEars() + ' золотых колосков (+10% к доходу и +3% к росту за каждый). Прогресс сбросится.</small></div>' +
+    '<button class="btn sm danger" data-act="prestige">Начать</button></div>';
+  return '<div class="stats">' +
+    '<div>Заработано<b>🪙 ' + fmt(st.earned) + '</b></div><div>Собрано<b>' + fmt(S.totalHarvest) + '</b></div>' +
+    '<div>Заказов<b>' + st.orders + '</b></div><div>Золотых урожаев<b>✨ ' + st.golden + '</b></div>' +
+    '<div>Рыб поймано<b>🐟 ' + st.fish + '</b></div><div>Изготовлено<b>🥖 ' + st.crafted + '</b></div>' +
+    '<div>Золотых колосков<b>🏅 ' + S.pres.ears + '</b></div><div>Время в игре<b>' + Math.floor(st.playSec / 60) + ' мин</b></div></div>' +
+    pres + '<b>Достижения: ' + done + ' / ' + ACH.length + '</b>' +
+    ACH.map(a => '<div class="item' + (S.ach[a.id] ? ' done' : ' lock') + '" style="padding:6px 10px"><div class="ic" style="font-size:22px">' + (S.ach[a.id] ? '✅' : '🔒') + '</div>' +
+      '<div class="tx"><b style="font-size:13px">' + a.name + '</b><small>' + a.desc + ' · награда 🪙 ' + fmt(a.r) + '</small></div></div>').join('');
+}
+const PANELS = {seeds:htmlSeeds, orders:htmlOrders, craft:htmlCraft, animals:htmlAnimals, ups:htmlUps, pond:htmlPond, yard:htmlYard, ach:htmlAch};
 function renderPanel(force){
   const html = PANELS[tab]();
   if(force || html !== lastHtml){ lastHtml = html; $('#list').innerHTML = html; }
@@ -482,16 +1017,23 @@ $('#list').addEventListener('click', ev => {
   else if(a === 'skip') skipOrder(+b.dataset.k);
   else if(a === 'up') buyUp(b.dataset.id);
   else if(a === 'animal') buyAnimal(b.dataset.id);
+  else if(a === 'build') buildGood(b.dataset.id);
+  else if(a === 'toggle') toggleGood(b.dataset.id);
+  else if(a === 'cast') cast();
+  else if(a === 'hook') hook();
+  else if(a === 'decor') buyDecor(b.dataset.id);
+  else if(a === 'prestige') doPrestige();
   renderPanel(true);
 });
 
-/* ---------- верхняя панель и амбар ---------- */
+/* ================= верхняя панель и амбар ================= */
 let lastBarn = '';
 function renderBarn(){
   let total = 0;
-  const chips = CROPS.filter(c => S.level >= c.lvl).map(c => {
-    const n = S.inv[c.id] || 0; total += n * c.price * mult();
-    return '<span class="chip" title="' + c.name + '">' + c.emoji + ' <b>' + n + '</b></span>';
+  const shown = ITEMS.filter(it => CBY[it.id] ? S.level >= it.lvl : GBY[it.id] ? S.built[it.id] : S.fishSeen[it.id]);
+  const chips = shown.map(it => {
+    const n = S.inv[it.id] || 0; total += n * it.price * mult();
+    return '<span class="chip" title="' + it.name + '">' + it.emoji + ' <b>' + n + '</b></span>';
   }).join('');
   const html = '<b>Амбар:</b>' + chips + '<span class="val">≈ 🪙 ' + fmt(total) + '</span>';
   if(html !== lastBarn){ lastBarn = html; $('#barn').innerHTML = html; }
@@ -503,20 +1045,50 @@ function updateHud(){
   const need = xpNeed(S.level);
   $('#xptxt').textContent = Math.floor(S.xp) + ' / ' + need;
   $('#xpfill').style.width = Math.min(100, S.xp / need * 100) + '%';
-  const ready = S.orders.some(o => (S.inv[o.c] || 0) >= o.q);
-  document.querySelector('[data-tab="orders"]').classList.toggle('ping', ready);
+  document.querySelector('[data-tab="orders"]').classList.toggle('ping', S.orders.some(o => (S.inv[o.c] || 0) >= o.q));
+  document.querySelector('[data-tab="pond"]').classList.toggle('ping', fishing.st === 'bite');
+}
+function updateProgressBars(){
+  document.querySelectorAll('[data-cp]').forEach(el => {
+    const g = GBY[el.dataset.cp], m = S.craft[g.id];
+    el.style.width = (m && m.run ? Math.min(100, m.p / craftTime(g) * 100) : 0) + '%';
+  });
 }
 
-/* ---------- кнопки ---------- */
+/* ================= кнопки ================= */
 $('#btnHarvest').onclick = harvestAll;
 $('#btnPlant').onclick = plantAll;
 $('#btnSell').onclick = () => sellSurplus(false);
+$('#btnMerch').onclick = sellMerchant;
+$('#btnDaily').onclick = claimDaily;
 $('#autoSell').onchange = e => { S.autoSell = e.target.checked; save(); };
-$('#btnSound').onclick = () => { S.sound = !S.sound; $('#btnSound').textContent = S.sound ? '🔊' : '🔇'; save(); };
+$('#btnSound').onclick = () => { S.sound = !S.sound; $('#btnSound').textContent = S.sound ? '🔊' : '🔇'; if(S.sound) ensureAC(); save(); };
+$('#btnMusic').onclick = () => { S.music = !S.music; $('#btnMusic').style.opacity = S.music ? 1 : 0.4; if(S.music) ensureAC(); save(); };
 $('#btnReset').onclick = () => {
   if(confirm('Начать игру заново? Весь прогресс будет удалён.')){
     noSave = true; try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload();
   }
+};
+$('#btnExport').onclick = () => {
+  save();
+  const blob = new Blob([JSON.stringify(S)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ferma-save.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast('💾 Прогресс сохранён в файл ferma-save.json');
+};
+$('#btnImport').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = ev => {
+  const f = ev.target.files && ev.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const o = JSON.parse(rd.result);
+      if(typeof o.coins !== 'number' || typeof o.level !== 'number') throw new Error('bad');
+      noSave = true; localStorage.setItem(SAVE_KEY, JSON.stringify(o)); location.reload();
+    }catch(e){ toast('Не удалось прочитать файл сохранения'); }
+  };
+  rd.readAsText(f);
 };
 window.addEventListener('keydown', ev => {
   if(ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -527,26 +1099,28 @@ window.addEventListener('keydown', ev => {
   else if(ev.code === 'KeyS') sellSurplus(false);
 });
 
-/* ---------- бабочка с бонусом ---------- */
+/* ================= бабочка ================= */
 function spawnButterfly(){
   const wrap = $('#fieldWrap');
   const b = document.createElement('div'); b.className = 'butterfly';
-  b.innerHTML = '<span>🦋</span>'; b.style.top = (10 + Math.random() * 60) + '%';
+  b.innerHTML = '<span>🦋</span>'; b.style.top = (5 + Math.random() * 40) + '%';
   b.onclick = () => {
     const bonus = Math.round(Math.max(25, dps() * 30, S.level * 20));
-    S.coins += bonus; sfx.coin(); floatAt(b, '+' + fmt(bonus) + ' 🪙', 'gold'); b.remove();
+    earn(bonus); S.stats.butterflies++; sfx.coin(); floatAt(b, '+' + fmt(bonus) + ' 🪙', 'gold'); b.remove();
   };
   wrap.appendChild(b); setTimeout(() => b.remove(), 15500);
   setTimeout(spawnButterfly, 50000 + Math.random() * 50000);
 }
 
-/* ---------- прогресс в офлайне ---------- */
+/* ================= прогресс в офлайне ================= */
 function applyOffline(){
-  const dt = Math.min((Date.now() - S.last) / 1000, 8 * 3600);
-  if(dt < 30) return;
+  const real = (Date.now() - S.last) / 1000;
+  if(real < 30) return;
+  const dt = Math.min(real, 8 * 3600);
+  S.plots.forEach(p => { if(p) p.p += real * 1000; });          // растения росли, пока вас не было
   const msg = [];
   const gain = dps() * dt * 0.7;
-  if(gain >= 1){ S.coins += gain; msg.push('+' + fmt(gain) + ' 🪙 от животных'); }
+  if(gain >= 1){ earn(gain); msg.push('+' + fmt(gain) + ' 🪙 от животных'); }
   if(S.up.farmer > 0 && S.up.sower > 0){
     const c = CBY[S.sel];
     if(c && S.level >= c.lvl){
@@ -560,16 +1134,31 @@ function applyOffline(){
       }
     }
   }
+  const orr = orderRes();
+  GOODS.forEach(g => {
+    const m = S.craft[g.id];
+    if(!S.built[g.id] || !m || !m.on) return;
+    let n = Math.floor(Math.floor(dt / (craftTime(g) / 1000)) * 0.7);
+    for(const k in g.from) n = Math.min(n, Math.floor(((S.inv[k] || 0) - (orr[k] || 0)) / g.from[k]));
+    if(n > 0){
+      for(const k in g.from) S.inv[k] -= g.from[k] * n;
+      S.inv[g.id] = (S.inv[g.id] || 0) + n; S.stats.crafted += n; addXp(g.xp * n);
+      msg.push('+' + n + ' ' + g.emoji + ' из мастерской');
+    }
+  });
   if(msg.length) toast('С возвращением! Пока вас не было: ' + msg.join(', '));
 }
 
-/* ---------- главный цикл ---------- */
-let lastT = performance.now(), accF = 0, accS = 0, accSell = 0, accSave = 0;
+/* ================= главный цикл ================= */
+let lastT = performance.now(), accF = 0, accS = 0, accSell = 0, accSave = 0, accSec = 0;
 function tick(){
   const n = performance.now();
   let dt = (n - lastT) / 1000; lastT = n; if(dt > 1) dt = 1;
-  S.coins += dps() * dt;
   const now = Date.now();
+  weatherStep(now);
+  curRate = weather.rain ? 1.3 : 1;
+  earn(dps() * dt);
+  for(let i = 0; i < S.unlocked; i++){ const p = S.plots[i]; if(p && p.p < p.d) p.p += dt * 1000 * curRate; }
   if(S.up.farmer > 0){
     accF += dt * 0.5 * S.up.farmer;
     while(accF >= 1){
@@ -590,22 +1179,42 @@ function tick(){
       accS -= 1;
     }
   }
+  craftStep(dt);
+  fishStep(now);
+  merchantStep(now);
   accSell += dt;
   if(S.autoSell && accSell >= 1){ accSell = 0; sellSurplus(true); }
-  for(let i = 0; i < MAX_PLOTS; i++) updatePlot(i, now);
-  updateHud(); renderBarn(); renderPanel(false);
+  for(let i = 0; i < MAX_PLOTS; i++) updatePlot(i);
+  updateHud(); renderBarn(); renderPanel(false); updateProgressBars();
+  accSec += dt;
+  if(accSec >= 1){
+    S.stats.playSec += accSec; accSec = 0;
+    checkAch(); updateSky(); renderPasture();
+    $('#btnDaily').hidden = !dailyAvail();
+  }
   accSave += dt; if(accSave >= 5){ accSave = 0; save(); }
 }
 
-/* ---------- старт ---------- */
+/* ================= старт ================= */
+for(let i = 0; i < 10; i++){
+  const f = document.createElement('i');
+  f.style.left = (5 + Math.random() * 90) + '%'; f.style.top = (8 + Math.random() * 84) + '%';
+  f.style.animationDelay = (-Math.random() * 6) + 's'; f.style.animationDuration = (4 + Math.random() * 5) + 's';
+  $('#flies').appendChild(f);
+}
 fillOrders();
 applyOffline();
 setSel(CBY[S.sel] && S.level >= CBY[S.sel].lvl ? S.sel : 'wheat');
 $('#autoSell').checked = S.autoSell;
 $('#btnSound').textContent = S.sound ? '🔊' : '🔇';
+$('#btnMusic').style.opacity = S.music ? 1 : 0.4;
 if(S.totalHarvest === 0) toast('Добро пожаловать на ферму! Нажмите на грядку, чтобы посадить пшеницу 🌾');
+else if(dailyAvail()) toast('🎁 Вас ждёт подарок дня (кнопка вверху справа)');
 renderPanel(true);
+updateSky(); renderPasture();
+$('#btnDaily').hidden = !dailyAvail();
 setInterval(tick, 100);
+setInterval(musicStep, 1100);
 tick();
 setTimeout(spawnButterfly, 30000);
 window.addEventListener('beforeunload', save);
