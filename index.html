@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Уютная ферма</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%238cc85a'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle'%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E">
+<style>
+:root{--wood:#8b5a2b;--wood-d:#5e3b18;--paper:#fff5d6;--ink:#3b2a14;--green:#4caf50;--gold:#f5b301}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(#aee0ff 0,#d9f2ff 160px,#b6e08a 360px,#8cc85a 100%) fixed;min-height:100vh;
+  -webkit-user-select:none;user-select:none}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--paper);border:3px solid var(--wood);border-radius:14px;box-shadow:0 4px 0 var(--wood-d)}
+.hud{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:14px}
+.hud .card{padding:8px 14px;display:flex;align-items:center;gap:10px}
+.title{font-size:22px;font-weight:800}
+.big{font-size:22px;font-weight:800}
+.sub{font-size:12px;color:#7a6540}
+.xpbar{width:150px;height:12px;background:#e3d3a3;border-radius:8px;overflow:hidden;border:2px solid var(--wood)}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(#8be36a,#3fae3a)}
+.sp{flex:1}
+.iconbtn{cursor:pointer;font-size:18px;background:none;border:0;padding:4px 6px;border-radius:8px}
+.iconbtn:hover{background:rgba(0,0,0,.08)}
+main{display:grid;grid-template-columns:minmax(0,620px) 400px;gap:18px;justify-content:center;align-items:start}
+#fieldWrap{position:relative}
+#field{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:14px;border-radius:16px;
+  background:#6fbf4a;border:6px solid var(--wood);box-shadow:0 5px 0 var(--wood-d)}
+.plot{position:relative;aspect-ratio:1;border-radius:12px;background:#8a5b33;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;transition:filter .15s,transform .1s}
+.plot:hover{filter:brightness(1.12)}
+.plot:active{transform:scale(.96)}
+.plot .crop{font-size:42px;line-height:1;transform-origin:50% 85%;pointer-events:none;transition:transform .3s linear}
+.plot .ghost{position:absolute;font-size:34px;opacity:0;pointer-events:none;transition:opacity .15s}
+.plot.empty:hover .ghost{opacity:.35}
+.plot .bar{display:none;position:absolute;left:10%;right:10%;bottom:7px;height:7px;background:rgba(0,0,0,.35);border-radius:5px;overflow:hidden}
+.plot .bar i{display:block;height:100%;width:0;background:#9be86a}
+.plot .tm{position:absolute;top:4px;right:6px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.plot.ripe{background:#a8743f;animation:glow 1.3s ease-in-out infinite alternate}
+.plot.ripe .crop{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.07)}}
+@keyframes glow{from{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,220,80,0)}
+  to{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 14px 3px rgba(255,220,80,.8)}}
+.plot.locked{filter:grayscale(.7) brightness(.7);cursor:default}
+.plot.locked .crop{font-size:24px;opacity:.6}
+.plot.buy{filter:brightness(.85)}
+.plot.buy .crop{font-size:28px;opacity:.8}
+.plot.buy .tm{top:auto;bottom:6px;right:auto;left:0;width:100%;text-align:center;font-size:12px}
+.plot.buy.ok{filter:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 3px #7ee06a}
+#actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{font:inherit;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(#6fd45a,#3fa83a);
+  border:2px solid #2f7d2c;border-radius:10px;padding:8px 12px;box-shadow:0 3px 0 #2f7d2c}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #2f7d2c}
+.btn:disabled{filter:grayscale(1) brightness(1.1);opacity:.55;cursor:not-allowed;transform:none;box-shadow:0 3px 0 #555}
+.btn.gold{background:linear-gradient(#ffd54a,#f0a500);border-color:#a56d00;box-shadow:0 3px 0 #a56d00}
+.btn.sm{padding:5px 10px;font-size:14px;white-space:nowrap}
+.btn.ghostb{background:#e9d9aa;color:var(--ink);border-color:#bfa86a;box-shadow:0 3px 0 #bfa86a}
+.btn kbd{opacity:.7;font-size:11px;margin-left:3px}
+label.chk{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;background:var(--paper);padding:6px 10px;border-radius:10px;border:2px solid var(--wood)}
+#barn{margin-top:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.chip{background:#fff;border:2px solid #e0cfa0;border-radius:20px;padding:2px 10px}
+#barn .val{margin-left:auto;color:#7a6540}
+.hint{margin-top:10px;font-size:13px;color:#2e4a1a;background:rgba(255,255,255,.55);border-radius:10px;padding:8px 12px}
+#panel{overflow:hidden}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;background:#e9d29a;border-bottom:3px solid var(--wood)}
+.tab{flex:1;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:2px solid var(--wood);border-bottom:0;
+  border-radius:10px 10px 0 0;background:#d4b66e;color:var(--ink);padding:8px 2px;position:relative}
+.tab.on{background:var(--paper)}
+.tab.ping::after{content:"";position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#ff5a3c;border:2px solid #fff}
+#list{padding:10px;max-height:560px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.note{font-size:13px;color:#6b5530;background:#fff9e6;border:2px dashed #e0cfa0;border-radius:10px;padding:8px 10px}
+.item{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #e0cfa0;border-radius:12px;padding:8px 10px}
+.item.pick{cursor:pointer}
+.item.pick:hover{border-color:#c9b070}
+.item.sel{border-color:var(--green);background:#eaf8e0}
+.item.lock{opacity:.5;cursor:not-allowed}
+.item.ready{border-color:var(--gold);background:#fff6d0}
+.ic{font-size:30px;width:42px;text-align:center}
+.tx{flex:1;display:flex;flex-direction:column;min-width:0}
+.tx small{color:#7a6540;line-height:1.35}
+.badge{font-size:11px;font-weight:700;background:var(--green);color:#fff;border-radius:8px;padding:2px 7px}
+.pips{letter-spacing:1px;font-size:11px;color:#c58b1a}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:200;pointer-events:none}
+.toast{background:rgba(40,30,15,.92);color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;animation:tin .25s ease-out;max-width:90vw;text-align:center}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.float{position:fixed;transform:translate(-50%,0);font-weight:800;font-size:16px;color:#fff;
+  text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none;z-index:150;animation:fup 1s ease-out forwards;white-space:nowrap}
+.float.gold{color:#ffe066}
+@keyframes fup{to{opacity:0;transform:translate(-50%,-48px)}}
+.butterfly{position:absolute;left:-60px;font-size:34px;cursor:pointer;z-index:20;animation:fly 15s linear forwards;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.butterfly span{display:inline-block;animation:wob 1.1s ease-in-out infinite alternate}
+@keyframes fly{to{left:calc(100% + 20px)}}
+@keyframes wob{from{transform:translateY(-14px) rotate(-12deg)}to{transform:translateY(14px) rotate(12deg)}}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="card"><span class="title">🌾 Уютная ферма</span></div>
+    <div class="card"><span style="font-size:26px">🪙</span><div><div class="big" id="coins">0</div><div class="sub" id="inc">+0/сек</div></div></div>
+    <div class="card"><span style="font-size:26px">⭐</span><div><div><b id="lvl">Ур. 1</b> <span class="sub" id="xptxt"></span></div><div class="xpbar"><i id="xpfill"></i></div></div></div>
+    <div class="sp"></div>
+    <div class="card"><button class="iconbtn" id="btnSound" title="Звук">🔊</button><button class="iconbtn" id="btnReset" title="Начать заново">🗑️</button></div>
+  </div>
+  <main>
+    <section>
+      <div id="fieldWrap"><div id="field"></div></div>
+      <div id="actions">
+        <button class="btn" id="btnHarvest">🧺 Собрать всё <kbd>H</kbd></button>
+        <button class="btn" id="btnPlant">🌱 Посадить всё <kbd>P</kbd></button>
+        <button class="btn gold" id="btnSell">💰 Продать излишки <kbd>S</kbd></button>
+        <label class="chk"><input type="checkbox" id="autoSell"> Авто-продажа</label>
+      </div>
+      <div id="barn" class="card"></div>
+      <div class="hint">Кликайте по грядкам: пустая — посадить, спелая — собрать. Можно <b>вести мышью с зажатой кнопкой</b>, чтобы обработать много грядок сразу. Урожай никогда не гниёт, ничего не пропадает, пока вы отошли.</div>
+    </section>
+    <aside id="panel" class="card">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-tab="seeds">🌱 Посевы</button>
+        <button class="tab" data-tab="orders">📦 Заказы</button>
+        <button class="tab" data-tab="ups">⚙️ Улучшения</button>
+        <button class="tab" data-tab="animals">🐔 Животные</button>
+      </div>
+      <div id="list"></div>
+    </aside>
+  </main>
+</div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const SAVE_KEY = 'cozy_farm_v1';
+const MAX_PLOTS = 36;
+
+/* ---------- данные ---------- */
+const CROPS = [
+  {id:'wheat',     name:'Пшеница',   emoji:'🌾', time:8,   price:5,    seed:0,   lvl:1,  xp:1},
+  {id:'carrot',    name:'Морковь',   emoji:'🥕', time:20,  price:14,   seed:3,   lvl:2,  xp:3},
+  {id:'corn',      name:'Кукуруза',  emoji:'🌽', time:45,  price:36,   seed:7,   lvl:4,  xp:7},
+  {id:'strawberry',name:'Клубника',  emoji:'🍓', time:90,  price:80,   seed:16,  lvl:6,  xp:14},
+  {id:'tomato',    name:'Томаты',    emoji:'🍅', time:150, price:140,  seed:28,  lvl:8,  xp:22},
+  {id:'pumpkin',   name:'Тыква',     emoji:'🎃', time:300, price:320,  seed:64,  lvl:10, xp:45},
+  {id:'sunflower', name:'Подсолнух', emoji:'🌻', time:480, price:520,  seed:100, lvl:13, xp:70},
+  {id:'grape',     name:'Виноград',  emoji:'🍇', time:900, price:1000, seed:200, lvl:16, xp:120},
+];
+const CBY = {}; CROPS.forEach(c => CBY[c.id] = c);
+
+const ANIMALS = [
+  {id:'chicken', name:'Курица', emoji:'🐔', base:60,     inc:0.3, lvl:2},
+  {id:'cow',     name:'Корова', emoji:'🐄', base:600,    inc:2.5, lvl:5},
+  {id:'sheep',   name:'Овца',   emoji:'🐑', base:4000,   inc:14,  lvl:9},
+  {id:'pig',     name:'Свинья', emoji:'🐖', base:25000,  inc:70,  lvl:13},
+  {id:'bee',     name:'Улей',   emoji:'🐝', base:150000, inc:320, lvl:17},
+];
+
+const UPS = [
+  {id:'growth', emoji:'🧪', name:'Удобрение', max:15, cost:l=>Math.round(100*Math.pow(1.7,l)),
+    desc:l=>'Растения растут быстрее. Сейчас: −'+Math.round((1-Math.pow(0.92,l))*100)+'% времени'},
+  {id:'price',  emoji:'🏪', name:'Фермерский рынок', max:20, cost:l=>Math.round(150*Math.pow(1.7,l)),
+    desc:l=>'Выше цены продажи и доход животных. Сейчас: +'+(l*10)+'%'},
+  {id:'farmer', emoji:'🧑‍🌾', name:'Помощник-сборщик', max:10, cost:l=>Math.round(250*Math.pow(1.9,l)),
+    desc:l=>'Сам собирает спелый урожай. Сейчас: '+(l*0.5)+' грядки/сек'},
+  {id:'sower',  emoji:'🌱', name:'Помощник-сеятель', max:10, cost:l=>Math.round(400*Math.pow(1.9,l)),
+    desc:l=>'Сам сажает выбранную культуру на пустые грядки. Сейчас: '+(l*0.5)+' грядки/сек'},
+];
+
+/* ---------- состояние ---------- */
+function defaultState(){
+  return {coins:15, xp:0, level:1, unlocked:6, plots:Array(MAX_PLOTS).fill(null), inv:{},
+    up:{growth:0,price:0,farmer:0,sower:0}, an:{}, sel:'wheat', orders:[], autoSell:false,
+    sound:true, last:Date.now(), totalHarvest:0};
+}
+function load(){
+  const d = defaultState();
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      const s = Object.assign(d, o);
+      s.up = Object.assign(defaultState().up, o.up || {});
+      s.an = o.an || {}; s.inv = o.inv || {};
+      s.plots = (o.plots || []).concat(Array(MAX_PLOTS).fill(null)).slice(0, MAX_PLOTS);
+      s.orders = (o.orders || []).filter(x => x && CBY[x.c]);
+      return s;
+    }
+  }catch(e){}
+  return d;
+}
+let noSave = false;
+function save(){
+  if(noSave) return;
+  S.last = Date.now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+let S = load();
+
+/* ---------- формулы ---------- */
+const mult = () => 1 + 0.1 * S.up.price;
+const growTime = c => c.time * 1000 * Math.pow(0.92, S.up.growth);
+const animalCost = a => Math.round(a.base * Math.pow(1.15, S.an[a.id] || 0));
+const dps = () => ANIMALS.reduce((s,a) => s + (S.an[a.id] || 0) * a.inc, 0) * mult();
+const plotCost = () => Math.round(40 * Math.pow(1.4, S.unlocked - 6));
+const xpNeed = l => Math.floor(20 * Math.pow(l, 1.5));
+const orderReward = o => Math.round(o.q * CBY[o.c].price * 1.5 * mult());
+const orderXp = o => Math.round(o.q * CBY[o.c].xp * 1.5) + 2;
+
+function fmt(n){
+  n = Math.floor(n);
+  if(n < 1000) return String(n);
+  const u = ['K','M','B','T']; let i = -1, v = n;
+  while(v >= 1000 && i < u.length - 1){ v /= 1000; i++; }
+  return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + u[i];
+}
+const fmtRate = x => x < 10 ? x.toFixed(1) : fmt(x);
+function fmtTime(s){
+  s = Math.max(0, Math.ceil(s));
+  if(s < 60) return s + 'с';
+  if(s < 3600) return Math.floor(s/60) + 'м' + (s%60 ? ' ' + (s%60) + 'с' : '');
+  return Math.floor(s/3600) + 'ч ' + Math.floor((s%3600)/60) + 'м';
+}
+
+/* ---------- звук / уведомления ---------- */
+let ac = null, lastSfx = 0;
+function beep(freq, dur=0.08, type='sine', vol=0.04, delay=0){
+  if(!S.sound) return;
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = ac.currentTime + delay;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+const quiet = () => { const n = performance.now(); if(n - lastSfx < 60) return true; lastSfx = n; return false; };
+const sfx = {
+  plant:()=>{ if(!quiet()) beep(330,.07,'triangle'); },
+  harvest:()=>{ if(!quiet()) beep(660,.09,'triangle'); },
+  coin:()=>{ beep(880,.06,'square',.025); beep(1175,.09,'square',.025,.06); },
+  level:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.15,'triangle',.05,i*.1)),
+  err:()=>{ if(!quiet()) beep(160,.12,'sawtooth',.03); },
+};
+function toast(t){
+  const box = $('#toasts');
+  while(box.children.length >= 4) box.firstChild.remove();
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
+  box.appendChild(d); setTimeout(() => d.remove(), 3800);
+}
+let lastWarn = 0;
+function warn(t){ sfx.err(); const n = Date.now(); if(n - lastWarn > 1200){ lastWarn = n; toast(t); } }
+function floatAt(el, text, cls=''){
+  const r = el.getBoundingClientRect();
+  const d = document.createElement('div'); d.className = 'float ' + cls; d.textContent = text;
+  d.style.left = (r.left + r.width/2) + 'px'; d.style.top = (r.top + r.height/3) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+
+/* ---------- игровые действия ---------- */
+function addXp(x){
+  S.xp += x;
+  let up = false;
+  while(S.xp >= xpNeed(S.level)){
+    S.xp -= xpNeed(S.level); S.level++; up = true;
+    const bonus = S.level * 25; S.coins += bonus;
+    toast('🎉 Уровень ' + S.level + '! Бонус: ' + bonus + ' 🪙');
+    CROPS.filter(c => c.lvl === S.level).forEach(c => toast('Новая культура: ' + c.emoji + ' ' + c.name));
+    ANIMALS.filter(a => a.lvl === S.level).forEach(a => toast('Новое животное: ' + a.emoji + ' ' + a.name));
+  }
+  if(up){ sfx.level(); }
+}
+function plant(i){
+  const c = CBY[S.sel];
+  if(i >= S.unlocked || S.plots[i]) return false;
+  if(S.level < c.lvl) return false;
+  if(S.coins < c.seed){ warn('Не хватает монет на семена. Пшеница всегда бесплатна 🌾'); return false; }
+  S.coins -= c.seed;
+  S.plots[i] = {c:c.id, t:Date.now(), d:growTime(c)};
+  sfx.plant();
+  return true;
+}
+function harvest(i, quietly){
+  const p = S.plots[i];
+  if(!p || Date.now() - p.t < p.d) return false;
+  const c = CBY[p.c];
+  S.inv[c.id] = (S.inv[c.id] || 0) + 1;
+  S.plots[i] = null; S.totalHarvest++;
+  addXp(c.xp);
+  if(!quietly) floatAt(plotEls[i], '+1 ' + c.emoji);
+  sfx.harvest();
+  return true;
+}
+function harvestAll(){ let n = 0; for(let i = 0; i < S.unlocked; i++) if(harvest(i)) n++; if(!n) warn('Пока нечего собирать'); }
+function plantAll(){ let n = 0; for(let i = 0; i < S.unlocked; i++){ if(!S.plots[i]){ if(plant(i)) n++; else break; } } if(!n && !S.plots.slice(0,S.unlocked).some(p=>!p)) warn('Все грядки заняты'); }
+function buyPlot(){
+  if(S.unlocked >= MAX_PLOTS) return;
+  const cost = plotCost();
+  if(S.coins < cost){ warn('Нужно ' + fmt(cost) + ' 🪙 для новой грядки'); return; }
+  S.coins -= cost; S.unlocked++; sfx.coin();
+  floatAt(plotEls[S.unlocked - 1], '-' + fmt(cost) + ' 🪙', 'gold');
+  save();
+}
+function reserved(){ const r = {}; S.orders.forEach(o => r[o.c] = (r[o.c] || 0) + o.q); return r; }
+function sellSurplus(silent){
+  const r = reserved(); let total = 0;
+  CROPS.forEach(c => {
+    const n = (S.inv[c.id] || 0) - (r[c.id] || 0);
+    if(n > 0){ total += n * c.price * mult(); S.inv[c.id] -= n; }
+  });
+  if(total > 0){
+    S.coins += total;
+    if(!silent){ sfx.coin(); floatAt($('#btnSell'), '+' + fmt(total) + ' 🪙', 'gold'); }
+  } else if(!silent){ warn('Нет излишков: остальное ждёт заказы 📦'); }
+}
+function genOrder(){
+  const avail = CROPS.filter(c => S.level >= c.lvl).slice(-4);
+  let pool = avail.filter(c => !S.orders.some(o => o && o.c === c.id));
+  if(!pool.length) pool = avail;
+  const c = pool[Math.floor(Math.random() * pool.length)];
+  const target = (30 + S.level * 20) * (0.8 + Math.random() * 0.7);
+  const q = Math.max(2, Math.min(40, Math.round(target / c.price)));
+  return {c:c.id, q};
+}
+function fillOrders(){ while(S.orders.length < 3) S.orders.push(genOrder()); }
+function deliver(k){
+  const o = S.orders[k]; if(!o) return;
+  if((S.inv[o.c] || 0) < o.q) return;
+  S.inv[o.c] -= o.q;
+  const r = orderReward(o); S.coins += r;
+  S.orders[k] = null; S.orders[k] = genOrder();
+  addXp(orderXp(o)); sfx.coin();
+  toast('Заказ выполнен: +' + fmt(r) + ' 🪙');
+  save();
+}
+function skipOrder(k){ S.orders[k] = null; S.orders[k] = genOrder(); sfx.plant(); }
+function buyUp(id){
+  const u = UPS.find(x => x.id === id), l = S.up[id];
+  if(l >= u.max) return;
+  const cost = u.cost(l);
+  if(S.coins < cost){ warn('Не хватает монет'); return; }
+  S.coins -= cost; S.up[id]++; sfx.coin(); save();
+}
+function buyAnimal(id){
+  const a = ANIMALS.find(x => x.id === id), cost = animalCost(a);
+  if(S.level < a.lvl || S.coins < cost){ warn('Не хватает монет'); return; }
+  S.coins -= cost; S.an[id] = (S.an[id] || 0) + 1; sfx.coin(); save();
+}
+function setSel(id){
+  const c = CBY[id];
+  if(S.level < c.lvl){ warn('Откроется на ' + c.lvl + ' уровне'); return; }
+  S.sel = id;
+  plotEls.forEach(e => e._g.textContent = c.emoji);
+}
+
+/* ---------- поле ---------- */
+const plotEls = [];
+const fieldEl = $('#field');
+for(let i = 0; i < MAX_PLOTS; i++){
+  const e = document.createElement('div');
+  e.className = 'plot locked'; e.dataset.i = i;
+  e.innerHTML = '<span class="ghost"></span><span class="crop"></span><div class="bar"><i></i></div><span class="tm"></span>';
+  e._g = e.children[0]; e._c = e.children[1]; e._bw = e.children[2]; e._b = e._bw.firstChild; e._t = e.children[3];
+  fieldEl.appendChild(e); plotEls.push(e);
+}
+function updatePlot(i, now){
+  const e = plotEls[i], p = S.plots[i];
+  let st, pr = 0;
+  if(i >= S.unlocked) st = (i === S.unlocked) ? (S.coins >= plotCost() ? 'buy ok' : 'buy') : 'locked';
+  else if(!p) st = 'empty';
+  else { pr = (now - p.t) / p.d; st = pr >= 1 ? 'ripe' : 'grow'; }
+  if(e._s !== st){
+    e._s = st; e.className = 'plot ' + st; e._stage = null;
+    e._c.style.transform = ''; e._bw.style.display = 'none'; e._t.textContent = '';
+    if(st === 'locked') e._c.textContent = '🔒';
+    else if(st.indexOf('buy') === 0) e._c.textContent = '➕';
+    else if(st === 'empty') e._c.textContent = '';
+    else if(st === 'ripe') e._c.textContent = CBY[p.c].emoji;
+    else e._bw.style.display = 'block';
+  }
+  if(st.indexOf('buy') === 0){
+    const t = '🪙 ' + fmt(plotCost()); if(e._t.textContent !== t) e._t.textContent = t;
+  } else if(st === 'grow'){
+    const stage = pr < 0.34 ? '🌱' : '🌿';
+    if(e._stage !== stage){ e._c.textContent = stage; e._stage = stage; }
+    e._c.style.transform = 'scale(' + (0.55 + 0.45 * pr) + ')';
+    e._b.style.width = (pr * 100) + '%';
+    e._t.textContent = fmtTime((1 - pr) * p.d / 1000);
+  } else if(st === 'ripe'){
+    const em = CBY[p.c].emoji; if(e._c.textContent !== em) e._c.textContent = em;
+  }
+}
+
+/* перетаскивание мышью */
+let dragging = false, lastDrag = -1;
+function act(i, drag){
+  if(i >= S.unlocked){ if(!drag && i === S.unlocked) buyPlot(); return; }
+  const p = S.plots[i];
+  if(!p) plant(i);
+  else if(Date.now() - p.t >= p.d) harvest(i);
+}
+fieldEl.addEventListener('mousedown', ev => {
+  const pe = ev.target.closest('.plot'); if(!pe) return;
+  ev.preventDefault(); dragging = true; lastDrag = +pe.dataset.i; act(lastDrag, false);
+});
+fieldEl.addEventListener('mouseover', ev => {
+  if(!dragging) return;
+  const pe = ev.target.closest('.plot'); if(!pe) return;
+  const i = +pe.dataset.i; if(i === lastDrag) return;
+  lastDrag = i; act(i, true);
+});
+window.addEventListener('mouseup', () => { dragging = false; lastDrag = -1; });
+
+/* ---------- панели ---------- */
+let tab = 'seeds', lastHtml = '';
+function htmlSeeds(){
+  return CROPS.map((c, i) => {
+    const lock = S.level < c.lvl, sel = S.sel === c.id;
+    return '<div class="item pick ' + (sel ? 'sel ' : '') + (lock ? 'lock' : '') + '" data-act="sel" data-id="' + c.id + '">' +
+      '<div class="ic">' + (lock ? '🔒' : c.emoji) + '</div>' +
+      '<div class="tx"><b>' + (i + 1) + '. ' + c.name + '</b><small>' +
+      (lock ? 'Откроется на ' + c.lvl + ' уровне'
+            : '⏱ ' + fmtTime(growTime(c) / 1000) + ' · 🪙 ' + fmt(c.price * mult()) + ' · семя: ' + (c.seed ? fmt(c.seed) : 'бесплатно')) +
+      '</small></div>' + (sel ? '<span class="badge">сажаем</span>' : '') + '</div>';
+  }).join('');
+}
+function htmlOrders(){
+  return '<div class="note">Заказы не сгорают и не ограничены по времени. За них платят на 50% больше, чем на рынке.</div>' +
+    S.orders.map((o, k) => {
+      const c = CBY[o.c], have = S.inv[o.c] || 0, ok = have >= o.q;
+      return '<div class="item ' + (ok ? 'ready' : '') + '">' +
+        '<div class="ic">' + c.emoji + '</div>' +
+        '<div class="tx"><b>' + c.name + ' × ' + o.q + '</b><small>В амбаре: ' + have + ' из ' + o.q +
+        '<br>Награда: 🪙 ' + fmt(orderReward(o)) + ' · ⭐ ' + orderXp(o) + '</small></div>' +
+        '<button class="btn sm" data-act="deliver" data-k="' + k + '"' + (ok ? '' : ' disabled') + '>Сдать</button>' +
+        '<button class="btn sm ghostb" data-act="skip" data-k="' + k + '" title="Заменить заказ">↻</button></div>';
+    }).join('');
+}
+function htmlUps(){
+  return '<div class="note">Новые грядки покупаются прямо на поле: нажмите на плитку с «➕».</div>' +
+    UPS.map(u => {
+      const l = S.up[u.id], maxed = l >= u.max, cost = u.cost(l);
+      return '<div class="item"><div class="ic">' + u.emoji + '</div>' +
+        '<div class="tx"><b>' + u.name + '</b><small>' + u.desc(l) + '</small>' +
+        '<span class="pips">' + '■'.repeat(l) + '□'.repeat(u.max - l) + '</span></div>' +
+        (maxed ? '<span class="badge">макс.</span>'
+               : '<button class="btn sm" data-act="up" data-id="' + u.id + '"' + (S.coins >= cost ? '' : ' disabled') + '>🪙 ' + fmt(cost) + '</button>') +
+        '</div>';
+    }).join('');
+}
+function htmlAnimals(){
+  return '<div class="note">Животные приносят монеты сами, в том числе пока вас нет (примерно 70% дохода). Кормить их не нужно 🙂<br><b>Сейчас: +' + fmtRate(dps()) + ' 🪙/сек</b></div>' +
+    ANIMALS.map(a => {
+      const n = S.an[a.id] || 0, lock = S.level < a.lvl, cost = animalCost(a);
+      return '<div class="item' + (lock ? ' lock' : '') + '" style="cursor:default"><div class="ic">' + (lock ? '🔒' : a.emoji) + '</div>' +
+        '<div class="tx"><b>' + a.name + (n ? ' × ' + n : '') + '</b><small>' +
+        (lock ? 'Откроется на ' + a.lvl + ' уровне' : '+' + fmtRate(a.inc * mult()) + ' 🪙/сек каждая') + '</small></div>' +
+        (lock ? '' : '<button class="btn sm" data-act="animal" data-id="' + a.id + '"' + (S.coins >= cost ? '' : ' disabled') + '>🪙 ' + fmt(cost) + '</button>') +
+        '</div>';
+    }).join('');
+}
+const PANELS = {seeds:htmlSeeds, orders:htmlOrders, ups:htmlUps, animals:htmlAnimals};
+function renderPanel(force){
+  const html = PANELS[tab]();
+  if(force || html !== lastHtml){ lastHtml = html; $('#list').innerHTML = html; }
+}
+$('#tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('.tab'); if(!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b));
+  renderPanel(true);
+});
+$('#list').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if(!b || b.disabled) return;
+  const a = b.dataset.act;
+  if(a === 'sel') setSel(b.dataset.id);
+  else if(a === 'deliver') deliver(+b.dataset.k);
+  else if(a === 'skip') skipOrder(+b.dataset.k);
+  else if(a === 'up') buyUp(b.dataset.id);
+  else if(a === 'animal') buyAnimal(b.dataset.id);
+  renderPanel(true);
+});
+
+/* ---------- верхняя панель и амбар ---------- */
+let lastBarn = '';
+function renderBarn(){
+  let total = 0;
+  const chips = CROPS.filter(c => S.level >= c.lvl).map(c => {
+    const n = S.inv[c.id] || 0; total += n * c.price * mult();
+    return '<span class="chip" title="' + c.name + '">' + c.emoji + ' <b>' + n + '</b></span>';
+  }).join('');
+  const html = '<b>Амбар:</b>' + chips + '<span class="val">≈ 🪙 ' + fmt(total) + '</span>';
+  if(html !== lastBarn){ lastBarn = html; $('#barn').innerHTML = html; }
+}
+function updateHud(){
+  $('#coins').textContent = fmt(S.coins);
+  $('#inc').textContent = '+' + fmtRate(dps()) + ' в секунду';
+  $('#lvl').textContent = 'Ур. ' + S.level;
+  const need = xpNeed(S.level);
+  $('#xptxt').textContent = Math.floor(S.xp) + ' / ' + need;
+  $('#xpfill').style.width = Math.min(100, S.xp / need * 100) + '%';
+  const ready = S.orders.some(o => (S.inv[o.c] || 0) >= o.q);
+  document.querySelector('[data-tab="orders"]').classList.toggle('ping', ready);
+}
+
+/* ---------- кнопки ---------- */
+$('#btnHarvest').onclick = harvestAll;
+$('#btnPlant').onclick = plantAll;
+$('#btnSell').onclick = () => sellSurplus(false);
+$('#autoSell').onchange = e => { S.autoSell = e.target.checked; save(); };
+$('#btnSound').onclick = () => { S.sound = !S.sound; $('#btnSound').textContent = S.sound ? '🔊' : '🔇'; save(); };
+$('#btnReset').onclick = () => {
+  if(confirm('Начать игру заново? Весь прогресс будет удалён.')){
+    noSave = true; try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload();
+  }
+};
+window.addEventListener('keydown', ev => {
+  if(ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const m = /^Digit([1-8])$/.exec(ev.code);
+  if(m){ setSel(CROPS[+m[1] - 1].id); renderPanel(true); return; }
+  if(ev.code === 'KeyH') harvestAll();
+  else if(ev.code === 'KeyP') plantAll();
+  else if(ev.code === 'KeyS') sellSurplus(false);
+});
+
+/* ---------- бабочка с бонусом ---------- */
+function spawnButterfly(){
+  const wrap = $('#fieldWrap');
+  const b = document.createElement('div'); b.className = 'butterfly';
+  b.innerHTML = '<span>🦋</span>'; b.style.top = (10 + Math.random() * 60) + '%';
+  b.onclick = () => {
+    const bonus = Math.round(Math.max(25, dps() * 30, S.level * 20));
+    S.coins += bonus; sfx.coin(); floatAt(b, '+' + fmt(bonus) + ' 🪙', 'gold'); b.remove();
+  };
+  wrap.appendChild(b); setTimeout(() => b.remove(), 15500);
+  setTimeout(spawnButterfly, 50000 + Math.random() * 50000);
+}
+
+/* ---------- прогресс в офлайне ---------- */
+function applyOffline(){
+  const dt = Math.min((Date.now() - S.last) / 1000, 8 * 3600);
+  if(dt < 30) return;
+  const msg = [];
+  const gain = dps() * dt * 0.7;
+  if(gain >= 1){ S.coins += gain; msg.push('+' + fmt(gain) + ' 🪙 от животных'); }
+  if(S.up.farmer > 0 && S.up.sower > 0){
+    const c = CBY[S.sel];
+    if(c && S.level >= c.lvl){
+      const byPlots = S.unlocked * Math.floor(dt / (growTime(c) / 1000));
+      const byHelp = Math.floor(dt * 0.5 * Math.min(S.up.farmer, S.up.sower));
+      let n = Math.floor(Math.min(byPlots, byHelp) * 0.7);
+      if(c.seed > 0) n = Math.min(n, Math.floor(S.coins / c.seed));
+      if(n > 0){
+        S.coins -= n * c.seed; S.inv[c.id] = (S.inv[c.id] || 0) + n; addXp(n * c.xp);
+        msg.push('+' + n + ' ' + c.emoji + ' от помощников');
+      }
+    }
+  }
+  if(msg.length) toast('С возвращением! Пока вас не было: ' + msg.join(', '));
+}
+
+/* ---------- главный цикл ---------- */
+let lastT = performance.now(), accF = 0, accS = 0, accSell = 0, accSave = 0;
+function tick(){
+  const n = performance.now();
+  let dt = (n - lastT) / 1000; lastT = n; if(dt > 1) dt = 1;
+  S.coins += dps() * dt;
+  const now = Date.now();
+  if(S.up.farmer > 0){
+    accF += dt * 0.5 * S.up.farmer;
+    while(accF >= 1){
+      let done = false;
+      for(let i = 0; i < S.unlocked; i++){ if(harvest(i)){ done = true; break; } }
+      if(!done){ accF = Math.min(accF, 1); break; }
+      accF -= 1;
+    }
+  }
+  if(S.up.sower > 0){
+    accS += dt * 0.5 * S.up.sower;
+    while(accS >= 1){
+      let done = false;
+      for(let i = 0; i < S.unlocked; i++){
+        if(!S.plots[i]){ if(plant(i)) done = true; break; }
+      }
+      if(!done){ accS = Math.min(accS, 1); break; }
+      accS -= 1;
+    }
+  }
+  accSell += dt;
+  if(S.autoSell && accSell >= 1){ accSell = 0; sellSurplus(true); }
+  for(let i = 0; i < MAX_PLOTS; i++) updatePlot(i, now);
+  updateHud(); renderBarn(); renderPanel(false);
+  accSave += dt; if(accSave >= 5){ accSave = 0; save(); }
+}
+
+/* ---------- старт ---------- */
+fillOrders();
+applyOffline();
+setSel(CBY[S.sel] && S.level >= CBY[S.sel].lvl ? S.sel : 'wheat');
+$('#autoSell').checked = S.autoSell;
+$('#btnSound').textContent = S.sound ? '🔊' : '🔇';
+if(S.totalHarvest === 0) toast('Добро пожаловать на ферму! Нажмите на грядку, чтобы посадить пшеницу 🌾');
+renderPanel(true);
+setInterval(tick, 100);
+tick();
+setTimeout(spawnButterfly, 30000);
+window.addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if(document.hidden) save(); });
+</script>
+</body>
+</html>
